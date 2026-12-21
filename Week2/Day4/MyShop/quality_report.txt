@@ -1,0 +1,11 @@
+Raw Orders: 49
+Duplicates Removed: 1
+Rejected Orders: 4
+Clean Orders: 44
+
+Rejected Order Details:
+ order_id              reason
+     1016 Date does not exist
+     1020 Quantity is below 1
+     1024   Price is too high
+     1029 Quantity is missing
