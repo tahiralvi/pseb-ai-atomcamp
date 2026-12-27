@@ -38,3 +38,9 @@ Test set: 300 appointments, 51 no-shows. The model finds about as many no-shows 
 | `reports/` | comparison, error analysis, group check, experiment log |
 
 See [MODEL_CARD.md](MODEL_CARD.md) for limits and responsible use, and [data/DATA_DICTIONARY.md](data/DATA_DICTIONARY.md) for the columns.
+
+## Project Setup Guide
+ For Project Setup you could use the [Clinic_Project_From_Zero_English.html](Clinic_Project_From_Zero_English.html)
+
+## Project Setup Guide
+ Use this ppt for the complete project understaning [clinic-project-slides.pptx](clinic-project-slides.pptx)
