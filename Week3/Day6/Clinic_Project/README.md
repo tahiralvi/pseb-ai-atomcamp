@@ -42,5 +42,5 @@ See [MODEL_CARD.md](MODEL_CARD.md) for limits and responsible use, and [data/DAT
 ## Project Setup Guide
  For Project Setup you could use the [Clinic_Project_From_Zero_English.html](Clinic_Project_From_Zero_English.html)
 
-## Project Setup Guide
+## Project Slides
  Use this ppt for the complete project understaning [clinic-project-slides.pptx](clinic-project-slides.pptx)
