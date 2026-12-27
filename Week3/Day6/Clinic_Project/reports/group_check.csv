@@ -1,0 +1,7 @@
+group,patients,no_shows,found,recall,precision
+gender: Female,178,25,16,0.64,0.314
+gender: Male,122,26,16,0.615,0.421
+age_group: 0-17,26,7,7,1.0,0.467
+age_group: 18-35,133,26,17,0.654,0.333
+age_group: 36-55,106,16,8,0.5,0.381
+age_group: 56+,34,2,0,0.0,0.0

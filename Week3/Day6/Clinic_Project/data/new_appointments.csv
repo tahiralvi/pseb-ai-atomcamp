@@ -1,0 +1,7 @@
+appointment_id,age,gender,department,appointment_day,time_slot,days_until_appointment,distance_km,previous_appointments,previous_no_shows,sms_reminder
+20001,24,Male,Dental,Monday,Evening,30,18.0,5,3,0
+20002,61,Female,Heart,Tuesday,Morning,2,3.5,8,0,1
+20003,35,Female,Skin,Friday,Afternoon,14,7.0,2,1,1
+20004,42,Male,Physiotherapy,Saturday,Morning,7,,1,0,1
+20005,340,Female,Eye,Thursday,Evening,5,4.0,3,0,1
+20006,29,Male,General,Wednesday,Morning,9,6.0,1,4,0

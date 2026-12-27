@@ -1,0 +1,6 @@
+model,cv_f1,cv_f1_std,train_f1,cv_precision,cv_recall,cv_accuracy
+Baseline: always shows up,0.0,0.0,0.0,0.0,0.0,0.83
+Rule: missed a visit before,0.319,0.029,0.319,0.216,0.613,0.555
+Logistic regression,0.415,0.046,0.433,0.308,0.642,0.691
+Decision tree,0.336,0.038,0.443,0.25,0.524,0.646
+Random forest,0.412,0.044,0.603,0.319,0.583,0.718

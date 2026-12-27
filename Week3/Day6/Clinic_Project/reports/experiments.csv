@@ -1,0 +1,2 @@
+date,model,seed,cv_f1,threshold,test_f1
+2026-12-27,Logistic regression,42,0.415,0.543,0.457

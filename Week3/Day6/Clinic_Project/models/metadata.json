@@ -1,0 +1,43 @@
+{
+  "model": "Logistic regression",
+  "threshold": 0.543,
+  "call_capacity": 0.3,
+  "seed": 42,
+  "sklearn_version": "1.10.0",
+  "trained_on": "2026-12-27",
+  "train_rows": 1200,
+  "test_rows": 300,
+  "cv_f1": 0.415,
+  "cv_f1_std": 0.046,
+  "test": {
+    "accuracy": 0.747,
+    "precision": 0.36,
+    "recall": 0.627,
+    "f1": 0.457,
+    "tp": 32,
+    "fp": 57,
+    "fn": 19,
+    "tn": 192
+  },
+  "test_rule": {
+    "accuracy": 0.567,
+    "precision": 0.22,
+    "recall": 0.608,
+    "f1": 0.323,
+    "tp": 31,
+    "fp": 110,
+    "fn": 20,
+    "tn": 139
+  },
+  "input_columns": [
+    "age",
+    "days_until_appointment",
+    "distance_km",
+    "previous_appointments",
+    "previous_no_shows",
+    "sms_reminder",
+    "department",
+    "appointment_day",
+    "time_slot"
+  ]
+}

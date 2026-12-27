@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+output/
+.streamlit/secrets.toml
+
+# This data is made up, so data/ and models/ are committed.
+# With REAL patient data, add:  data/  and  models/*.joblib

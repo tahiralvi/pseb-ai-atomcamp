@@ -1,0 +1,5 @@
+result,patients,age,days_until_appointment,distance_km,previous_appointments,previous_no_shows,sms_reminder
+correct: came,192,39.0,5.0,5.1,3.0,0.0,1.0
+false alarm,57,28.0,14.0,6.2,3.0,1.0,0.0
+found no-show,32,29.0,21.0,5.6,3.0,1.5,0.0
+missed no-show,19,36.0,7.0,5.2,2.0,0.0,1.0

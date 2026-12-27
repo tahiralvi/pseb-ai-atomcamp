@@ -1,0 +1,10 @@
+feature,f1_drop
+days_until_appointment,0.096
+previous_no_shows,0.071
+age,0.04
+sms_reminder,0.035
+distance_km,0.011
+time_slot,0.009
+previous_appointments,0.008
+department,0.007
+appointment_day,-0.013

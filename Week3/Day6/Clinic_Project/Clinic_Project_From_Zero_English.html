@@ -1,0 +1,2168 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Clinic project from zero</title><style>body{font:17px/1.6 Calibri,'Segoe UI',sans-serif;color:#1d2b2c;background:#fff;margin:0}main{max-width:900px;margin:auto;padding:32px 20px 80px}h1{color:#0C3B3E;margin:0}h2{color:#0C3B3E;margin:44px 0 8px}h3{color:#0F7F7C;margin:30px 0 4px;font-family:Consolas,monospace}p{margin:8px 0}code{background:#EAF3F2;padding:1px 5px;border-radius:4px;font-size:.9em}.blk{border:1px solid #cfdedd;border-radius:8px;overflow:hidden;margin:10px 0 18px}.bar{display:flex;justify-content:space-between;align-items:center;background:#EAF3F2;padding:6px 12px;font-size:14px;min-height:30px}.cmd .bar{background:#0C3B3E;color:#fff}.out .bar{background:#FBEBD3}pre{margin:0;padding:12px 14px;overflow:auto;max-height:440px;font:14px/1.5 Consolas,monospace}button{background:#0F7F7C;color:#fff;border:0;border-radius:6px;padding:7px 18px;font:bold 14px Calibri,sans-serif;cursor:pointer}button:hover{background:#0a6562}button.ok{background:#9A5B13}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfdedd;padding:8px 10px;text-align:left}th{background:#EAF3F2}</style></head><body><main><h1>Clinic project from zero</h1><p>From an empty laptop to a running app. The data and the code are both in this file, so you need no other project file. It contains the full solution, so do not give it to students.</p><h2>Step 1: Python and VS Code</h2>
+<p>You do this only once on a new laptop. Open <b>PowerShell</b> from the Start menu and check Python:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="pyver">python --version</pre></div>
+<p>If you see <code>Python 3.12</code>, Python is ready, so skip the next command. If you get an error, run this:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="pyinst">winget install -e --id Python.Python.3.12</pre></div>
+<p>If you do not have VS Code, run this:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="vsinst">winget install -e --id Microsoft.VisualStudioCode</pre></div>
+<p>After installing, <b>close PowerShell and open it again</b>. Otherwise it will not find the new programs.</p>
+<h2>Step 2: Folders and empty files</h2>
+<p>These commands work on any Windows laptop, because they find the Desktop by themselves. Run them <b>one by one</b>.</p>
+<p>Go to the Desktop:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="desk">cd ([Environment]::GetFolderPath(&#x27;Desktop&#x27;))</pre></div>
+<p>Create the project folders:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="mkdir">New-Item -ItemType Directory -Force Clinic_Project\src, Clinic_Project\data</pre></div>
+<p>Go inside the project:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="cd">cd Clinic_Project</pre></div>
+<p>Create all the empty files:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="files">New-Item -ItemType File requirements.txt, train.py, predict.py, app.py, src\__init__.py, src\features.py, src\schema.py, data\appointments.csv, data\new_appointments.csv, data\DATA_DICTIONARY.md, README.md, MODEL_CARD.md, .gitignore</pre></div>
+<p>Open the project in VS Code. If it asks whether you trust the authors, choose Yes:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="code">code .</pre></div>
+<h2>Project structure</h2>
+<div class="blk out"><div class="bar"><span>Clinic_Project</span></div><pre >Clinic_Project
+|-- data
+|   |-- appointments.csv        past data, the model learns from it
+|   |-- new_appointments.csv    new patients to predict
+|   |-- DATA_DICTIONARY.md      meaning of every column
+|-- src
+|   |-- __init__.py             stays empty
+|   |-- features.py             list of columns
+|   |-- schema.py               input rules
+|-- requirements.txt            list of libraries
+|-- train.py                    trains the model
+|-- predict.py                  scores new patients
+|-- app.py                      the web app
+|-- README.md                   about the project
+|-- MODEL_CARD.md               the model&#x27;s ID card
+|-- .gitignore                  what not to upload to GitHub
+
+These three folders are created for you, do not make them:
+|-- models     made by train.py
+|-- reports    made by train.py
+|-- output     made by predict.py</pre></div>
+<h2>Step 3: Add the data</h2>
+<p>Do the same for every file: click the file in VS Code, press <b>Copy</b> here, press <b>Ctrl+V</b> in the file, then <b>Ctrl+S</b> to save.</p>
+<p>A box with a <b>light bar</b> goes in a VS Code file. A box with a <b>dark bar</b> goes in the terminal.</p>
+<h3>data/appointments.csv</h3>
+<p>1,512 past appointments. The model learns from these. The Copy button copies all the rows, even though you see only a few here.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside data/appointments.csv</span><button type="button">Copy</button></div><pre data-file="data/appointments.csv">appointment_id,age,gender,department,appointment_day,time_slot,days_until_appointment,distance_km,previous_appointments,previous_no_shows,sms_reminder,check_in_time,no_show
+11130,41.0,Male,Eye,Tuesday,Afternoon,0,9.7,2,0,1,14:01,0
+10404,56.0,Female,General,Saturday,Afternoon,5,7.6,0,0,1,13:36,0
+11282,52.0,Male,Eye,Wednesday,Evening,3,5.4,4,0,1,19:59,0
+11406,37.0,Female,,Friday,Evening,1,10.5,2,0,1,,1
+10904,28.0,Female,General,Wednesday,Evening,1,13.3,3,0,1,17:12,0
+11141,27.0,Male,Dental,Tuesday,Evening,16,11.5,1,0,0,,1
+10860,33.0,Male,General,Monday,Morning,9,6.6,2,0,0,11:29,0
+10174,41.0,Female,General,Friday,Morning,18,6.0,5,1,0,,1
+10906,29.0,Female,General,Friday,Afternoon,21,20.2,5,0,1,14:52,0
+10015,27.0,Male,Dental,Monday,Afternoon,11,4.7,6,1,0,14:27,0
+11242,77.0,Female,Skin,Tuesday,Afternoon,20,9.7,7,0,1,15:59,0
+10987,34.0,Male,General,Friday,Morning,1,4.8,3,1,1,11:37,0
+10789,35.0,Female,Skin,Friday,Afternoon,37,1.9,3,2,1,,1
+10046,29.0,Male,Heart,Wednesday,Morning,1,6.0,2,1,0,,1
+11122,61.0,Male,General,Monday,Morning,33,2.1,5,0,0,10:08,0
+11289,48.0,Male,General,Thursday,Afternoon,10,2.6,4,0,1,13:09,0
+11198,14.0,Male,Heart,Monday,Afternoon,11,8.7,5,2,1,15:31,0
+10281,34.0,Female,Dental,Tuesday,Afternoon,10,14.3,4,1,0,13:43,0
+10334,22.0,Female,Dental,Saturday,Evening,19,6.1,1,0,1,19:09,0
+11389,46.0,Male,Dental,Tuesday,Morning,8,5.4,2,0,0,09:39,0
+10922,31.0,Female,Heart,Wednesday,Morning,3,2.9,4,0,0,09:53,0
+10545,40.0,Female,Dental,Tuesday,Morning,2,5.8,5,3,0,11:46,0
+11093,12.0,Male,Heart,Wednesday,Afternoon,8,7.9,3,0,0,13:13,0
+10466,30.0,Female,General,Friday,Afternoon,7,7.0,3,3,1,,1
+11065,35.0,Male,General,Friday,Evening,2,3.9,2,1,0,17:37,0
+10370,19.0,Female,General,Thursday,Morning,1,5.8,3,1,1,10:40,0
+10198,36.0,Male,Dental,Wednesday,Evening,26,5.6,8,1,1,,1
+11404,55.0,Male,General,Thursday,Afternoon,21,3.2,3,2,1,13:12,0
+11024,48.0,Male,General,Thursday,Afternoon,2,1.2,3,0,0,15:53,0
+10667,15.0,Male,Eye,Wednesday,Afternoon,11,5.0,5,1,1,15:22,0
+10371,44.0,Female,Skin,Tuesday,Morning,0,,2,0,1,10:04,0
+11218,21.0,Female,Heart,Thursday,Morning,16,3.7,1,1,1,,1
+10418,12.0,Male,General,Thursday,Morning,3,4.7,1,0,0,09:34,0
+11495,32.0,Female,Eye,Thursday,Morning,8,8.2,8,2,1,11:29,0
+10406,23.0,Male,Skin,Monday,Morning,3,8.9,4,0,0,09:47,0
+11435,90.0,Male,Eye,Monday,Morning,1,5.8,1,1,1,09:57,0
+10146,40.0,Female,General,Saturday,Evening,20,,4,2,1,17:40,0
+10791,56.0,Male,Heart,Monday,Evening,14,4.8,5,1,0,17:21,0
+11153,6.0,Male,Eye,Thursday,Afternoon,1,5.2,3,0,1,13:21,0
+11203,41.0,Female,General,Friday,Evening,1,4.0,5,0,1,19:33,0
+10288,33.0,Female,Skin,Tuesday,Morning,7,8.2,3,1,0,09:18,0
+10956,19.0,Male,Dental,Tuesday,Afternoon,1,4.1,4,0,1,14:10,0
+10612,24.0,Male,General,Friday,Morning,0,,1,0,0,,1
+11164,8.0,Female,General,Monday,Evening,10,10.3,1,0,0,19:54,0
+10822,32.0,Female,Eye,Monday,Morning,10,10.0,1,0,1,10:13,0
+10240,31.0,Male,Dental,Thursday,Afternoon,1,1.5,3,0,0,14:22,0
+10231,37.0,Female,General,Saturday,Evening,6,8.3,4,1,1,17:26,0
+10969,29.0,Male,Dental,Monday,Afternoon,11,3.5,2,1,1,14:11,0
+11321,61.0,Male,Dental,Tuesday,Morning,3,5.8,4,2,0,09:57,0
+10138,34.0,Male,Dental,Friday,Evening,14,11.6,3,0,1,19:49,0
+10205,31.0,Male,General,Thursday,Morning,11,10.9,5,1,0,,1
+11043,10.0,Male,General,Friday,Morning,4,,3,1,1,10:07,0
+11077,29.0,Female,Dental,Saturday,Afternoon,13,12.1,2,2,1,14:38,0
+10530,18.0,Female,Dental,Wednesday,Morning,7,14.7,2,2,1,,1
+10659,61.0,Male,General,Tuesday,Morning,7,6.8,5,5,0,11:07,0
+10604,22.0,Female,Skin,Wednesday,Evening,10,15.9,4,0,1,19:50,0
+11004,25.0,Male,General,Friday,Afternoon,4,8.4,1,0,0,,1
+11082,49.0,Female,General,Friday,Afternoon,4,8.9,3,0,1,13:50,0
+10143,44.0,Female,General,Saturday,Morning,7,1.6,4,0,0,10:04,0
+11125,14.0,Female,Eye,Saturday,Morning,9,1.6,2,0,0,11:37,0
+10580,56.0,Female,Heart,Wednesday,Afternoon,1,5.1,4,0,1,15:27,0
+10663,78.0,Male,General,Monday,Afternoon,8,4.6,2,2,1,15:20,0
+10884,24.0,Female,General,Monday,Evening,3,4.1,5,3,1,,1
+10808,31.0,Female,Heart,Friday,Afternoon,21,1.7,3,1,1,13:58,0
+10463,55.0,Female,Dental,Monday,Morning,7,3.2,2,2,1,11:36,0
+10882,90.0,Male,General,Friday,Afternoon,32,14.7,2,0,1,14:37,0
+10910,35.0,Female,General,Tuesday,Morning,24,3.2,3,0,0,09:29,0
+11291,42.0,Male,General,Wednesday,Afternoon,18,14.2,3,0,1,15:15,0
+10070,43.0,Female,General,Thursday,Evening,1,4.5,6,1,1,17:14,0
+10357,20.0,Male,Dental,Wednesday,Afternoon,16,,4,1,1,13:28,0
+10898,14.0,Female,General,Tuesday,Evening,19,8.3,5,4,1,18:06,0
+10471,36.0,Male,Skin,Wednesday,Evening,6,4.7,3,0,0,,1
+10984,25.0,Female,Skin,Wednesday,Evening,5,5.1,4,2,1,17:26,0
+10401,24.0,Male,General,Friday,Evening,8,2.0,5,1,1,18:37,0
+10368,22.0,Female,Skin,Saturday,Afternoon,18,3.9,4,2,1,13:04,0
+10815,59.0,Female,General,Monday,Morning,32,20.1,3,0,1,,1
+11439,25.0,Male,Dental,Tuesday,Afternoon,2,,2,1,1,13:57,0
+11073,34.0,Female,General,Thursday,Morning,10,21.9,2,0,0,09:02,0
+10072,23.0,Male,General,Monday,Evening,10,5.8,3,2,0,,1
+11275,51.0,Female,Dental,Tuesday,Afternoon,9,11.3,5,0,0,15:54,0
+10863,17.0,Female,Heart,Monday,Morning,1,4.5,7,1,1,10:08,0
+11238,41.0,Male,Skin,Thursday,Evening,7,25.4,4,2,0,17:09,0
+10182,40.0,Female,General,Wednesday,Evening,20,7.1,3,2,1,,1
+10686,54.0,Female,Eye,Saturday,Morning,45,5.0,10,0,1,10:24,0
+10069,83.0,Female,General,Monday,Morning,1,8.0,4,1,1,11:12,0
+10059,71.0,Female,Skin,Monday,Afternoon,9,1.8,3,0,1,14:13,0
+10995,31.0,Female,Skin,Wednesday,Evening,24,5.5,3,0,1,,1
+10565,21.0,Male,Heart,Saturday,Afternoon,30,39.9,2,0,0,14:18,0
+11155,81.0,Male,General,Friday,Morning,3,8.6,1,0,0,10:29,0
+10615,64.0,Female,Dental,Tuesday,Afternoon,5,5.3,5,1,1,15:50,0
+11459,79.0,Male,General,Thursday,Evening,3,16.5,2,1,1,17:51,0
+11177,48.0,Male,Skin,Thursday,Afternoon,27,4.1,1,0,1,15:38,0
+10757,41.0,Male,General,Thursday,Afternoon,15,22.8,4,1,1,13:48,0
+11394,25.0,Male,General,Monday,Morning,14,13.2,3,1,1,11:57,0
+10284,27.0,Male,Skin,Friday,Morning,25,4.6,3,2,1,11:50,0
+10646,10.0,Male,General,Tuesday,Afternoon,37,4.2,3,0,1,,1
+10412,40.0,Female,Dental,Monday,Morning,20,3.1,6,0,0,11:24,0
+11358,33.0,Female,General,Monday,Afternoon,14,3.0,3,1,0,,1
+10787,14.0,Female,Heart,Monday,Evening,37,13.9,2,0,1,,1
+11414,41.0,Female,General,Wednesday,Morning,3,2.9,1,0,1,09:38,0
+11252,27.0,Male,Eye,Wednesday,Morning,22,8.2,2,0,1,09:10,0
+10654,25.0,Male,General,Monday,Morning,9,4.8,1,1,1,,1
+11176,68.0,Male,Dental,Saturday,Evening,0,4.2,2,0,0,18:10,0
+10673,78.0,Female,General,Saturday,Morning,19,5.1,2,0,1,10:41,0
+10485,35.0,Female,General,Monday,Evening,14,2.8,2,0,1,17:27,0
+10158,60.0,Male,Dental,Monday,Morning,1,22.6,5,1,1,11:14,0
+10527,24.0,Male,Dental,Friday,Afternoon,7,10.4,2,0,1,14:53,0
+10287,53.0,Female,General,Monday,Morning,45,8.3,3,0,1,09:22,0
+10846,27.0,Male,Eye,Tuesday,Afternoon,13,13.6,7,1,0,14:55,0
+10845,25.0,Female,General,Saturday,Morning,2,8.7,2,0,0,10:17,0
+11000,55.0,Male,General,Saturday,Morning,2,11.9,2,1,0,09:47,0
+11462,78.0,Female,Eye,Thursday,Morning,7,14.2,4,2,1,10:30,0
+10666,27.0,Male,General,Friday,Evening,5,,3,0,0,17:03,0
+10102,10.0,Male,Dental,Wednesday,Evening,23,2.5,5,1,1,17:49,0
+10858,33.0,Male,Dental,Saturday,Morning,3,3.1,5,3,1,10:47,0
+10817,58.0,Male,General,Friday,Afternoon,2,2.5,2,1,1,14:25,0
+11147,44.0,Male,Eye,Saturday,Morning,5,5.9,6,1,0,10:57,0
+11491,38.0,Female,General,Saturday,Evening,3,2.2,0,0,1,17:14,0
+10488,35.0,Female,Dental,Saturday,Afternoon,54,3.3,3,0,0,,1
+10536,28.0,Female,Eye,Saturday,Morning,8,5.8,4,0,0,11:10,0
+11029,18.0,Male,Skin,Wednesday,Morning,9,16.1,5,0,0,09:59,0
+11438,46.0,Female,General,Thursday,Morning,2,3.3,4,0,1,11:33,0
+10144,54.0,Female,Dental,Tuesday,Afternoon,11,,2,1,0,13:18,0
+10309,13.0,Male,Skin,Wednesday,Evening,0,6.9,2,0,1,18:40,0
+11184,90.0,Female,Heart,Wednesday,Afternoon,20,7.2,6,0,0,14:53,0
+10796,54.0,Female,Eye,Friday,Evening,1,2.8,2,1,0,17:21,0
+10932,57.0,Female,General,Monday,Afternoon,21,6.9,2,0,1,14:38,0
+10366,34.0,Male,General,Saturday,Morning,0,4.2,4,1,1,11:51,0
+11137,43.0,Female,Eye,Thursday,Afternoon,7,2.4,1,0,0,15:43,0
+11096,83.0,Female,Skin,Tuesday,Morning,11,8.1,1,0,0,11:08,0
+10735,42.0,Female,General,Thursday,Morning,10,3.5,3,0,0,11:25,0
+10997,24.0,Male,Heart,Monday,Morning,6,11.6,4,4,1,11:24,0
+10066,48.0,Male,General,Monday,Morning,17,9.3,4,1,0,11:44,0
+11106,47.0,Female,Eye,Wednesday,Afternoon,5,5.5,8,0,0,14:30,0
+10722,14.0,Male,General,Monday,Evening,15,20.9,6,3,1,,1
+11378,50.0,Female,Skin,Friday,Evening,6,7.0,2,0,0,19:00,0
+10994,27.0,Male,General,Wednesday,Morning,22,4.0,3,2,1,,1
+10200,38.0,Female,Dental,Thursday,Afternoon,20,2.4,2,2,0,14:12,0
+10915,48.0,Female,Dental,Tuesday,Afternoon,30,2.4,1,0,0,15:32,0
+10872,32.0,Female,General,Thursday,Evening,7,26.5,3,1,1,19:09,0
+10506,34.0,Female,Dental,Thursday,Morning,19,10.6,2,1,0,,1
+11355,60.0,Female,Eye,Monday,Morning,14,5.5,4,2,0,09:34,0
+10279,43.0,Female,General,Wednesday,Evening,13,2.2,5,1,1,19:36,0
+10652,10.0,Male,Dental,Tuesday,Morning,60,0.8,6,1,1,,1
+11128,48.0,Male,General,Thursday,Morning,48,19.3,3,0,1,11:09,0
+11009,76.0,Female,Dental,Thursday,Morning,1,3.6,2,0,1,09:09,0
+11489,56.0,Female,Eye,Friday,Morning,5,7.2,4,3,0,11:09,0
+11214,37.0,Male,Dental,Wednesday,Afternoon,5,4.4,2,1,1,15:55,0
+10453,30.0,Male,Dental,Thursday,Morning,9,6.6,1,1,1,10:20,0
+10541,32.0,Male,Eye,Saturday,Afternoon,4,5.2,5,3,1,,1
+11416,33.0,Male,Skin,Thursday,Afternoon,5,11.8,3,0,1,,1
+10242,57.0,Female,Skin,Tuesday,Morning,12,8.1,4,1,0,09:21,0
+11329,12.0,Female,Dental,Monday,Morning,9,18.5,3,1,0,10:19,0
+10047,13.0,Female,Eye,Monday,Morning,4,46.0,7,2,1,11:06,0
+10692,14.0,Female,Eye,Tuesday,Afternoon,13,9.7,6,0,1,15:10,0
+11166,38.0,Female,General,Monday,Afternoon,2,6.4,3,0,1,14:16,0
+10780,26.0,Male,Skin,Tuesday,Evening,8,15.1,4,0,0,17:09,0
+10660,30.0,Female,General,Monday,Afternoon,11,14.9,8,0,0,15:05,0
+10227,57.0,Female,Dental,Thursday,Afternoon,3,9.0,3,3,0,14:40,0
+10247,24.0,Male,Dental,Monday,Morning,4,4.3,5,0,1,11:28,0
+11313,73.0,Male,Skin,Saturday,Morning,4,24.2,2,1,0,10:24,0
+11335,16.0,Female,Dental,Thursday,Evening,1,5.3,5,5,0,19:59,0
+11172,68.0,Female,Heart,Tuesday,Morning,6,2.9,3,3,1,10:18,0
+10878,53.0,Female,Eye,Thursday,Afternoon,3,9.7,1,1,1,13:58,0
+10504,50.0,Female,General,Thursday,Evening,11,8.8,1,0,1,17:02,0
+10419,36.0,Male,General,Friday,Morning,10,1.9,4,0,1,10:01,0
+11126,34.0,Female,Eye,Thursday,Afternoon,2,5.8,3,0,1,14:00,0
+10875,17.0,Female,Heart,Monday,Morning,20,5.1,3,0,1,09:03,0
+11231,12.0,Male,Eye,Monday,Evening,31,9.5,4,0,1,19:36,0
+10554,45.0,Female,Eye,Saturday,Evening,13,4.3,3,1,1,19:55,0
+10469,33.0,Female,General,Friday,Morning,31,6.4,1,1,0,,1
+11476,40.0,Female,Dental,Thursday,Morning,6,,4,0,1,11:09,0
+10249,47.0,Female,Dental,Friday,Morning,40,1.7,2,0,1,09:24,0
+11230,56.0,Male,General,Monday,Afternoon,1,6.6,2,0,1,14:58,0
+11223,21.0,Male,Eye,Monday,Afternoon,24,14.8,3,0,0,13:11,0
+10454,25.0,Female,Dental,Friday,Afternoon,24,2.0,3,0,0,15:43,0
+10758,45.0,Male,,Saturday,Evening,15,,6,1,0,17:20,0
+10465,65.0,Male,Skin,Tuesday,Afternoon,23,,2,0,1,13:36,0
+10594,38.0,Female,Skin,Wednesday,Afternoon,6,24.1,4,0,1,14:15,0
+10852,90.0,Female,Dental,Saturday,Afternoon,33,4.1,3,0,1,14:50,0
+10115,23.0,Female,General,Thursday,Morning,0,13.3,3,1,1,10:23,0
+11064,23.0,Female,Eye,Wednesday,Evening,23,14.5,5,2,0,17:28,0
+11016,16.0,Female,Skin,Thursday,Morning,9,3.3,3,0,0,11:43,0
+10992,39.0,Male,Eye,Tuesday,Afternoon,11,17.9,2,0,1,13:51,0
+11207,22.0,Male,Eye,Saturday,Morning,1,4.5,7,2,0,09:15,0
+10018,23.0,Female,Eye,Monday,Afternoon,11,10.4,1,0,0,13:54,0
+10482,44.0,Female,Heart,Friday,Evening,0,4.6,4,0,1,17:54,0
+10269,30.0,Female,Skin,Saturday,Evening,32,23.9,2,1,1,17:28,0
+11102,27.0,Female,Skin,Saturday,Evening,12,2.8,3,2,1,17:42,0
+10526,49.0,Female,General,Saturday,Evening,2,10.3,4,1,1,,1
+11396,37.0,Male,General,Thursday,Evening,27,3.3,4,1,0,19:52,0
+10569,34.0,Male,General,Thursday,Evening,13,8.8,3,0,1,19:44,0
+11167,22.0,Male,General,Tuesday,Morning,30,6.3,3,0,0,09:40,0
+10730,26.0,Female,Skin,Wednesday,Evening,10,1.2,3,0,1,17:40,0
+10598,-1.0,Male,Heart,Thursday,Afternoon,5,4.8,3,2,1,14:53,0
+10825,15.0,Male,Dental,Saturday,Afternoon,8,3.4,1,0,0,,1
+10581,55.0,Female,General,Friday,Evening,3,19.1,4,2,1,19:01,0
+10793,33.0,Male,Skin,Saturday,Evening,26,21.3,4,0,0,18:22,0
+10034,52.0,Female,General,Tuesday,Morning,8,5.9,3,2,0,09:48,0
+10273,8.0,Female,General,Monday,Afternoon,3,4.1,2,0,0,,1
+10912,54.0,Female,General,Tuesday,Morning,9,,2,1,1,09:52,0
+10478,41.0,Female,General,Thursday,Morning,2,7.4,1,0,1,09:39,0
+11339,67.0,Female,General,Tuesday,Afternoon,1,11.0,4,0,1,13:52,0
+11332,21.0,Female,Eye,Thursday,Afternoon,1,6.5,5,1,0,15:45,0
+11415,20.0,Male,General,Monday,Evening,12,7.5,1,1,1,17:36,0
+11259,39.0,Male,Skin,Saturday,Morning,28,5.1,5,1,0,,1
+10854,28.0,Female,Heart,Tuesday,Morning,26,7.3,4,0,1,10:02,0
+10740,13.0,Female,General,Saturday,Morning,8,6.2,9,4,0,09:30,0
+10843,15.0,Male,General,Friday,Evening,6,5.0,3,0,1,18:48,0
+11008,47.0,Male,General,Thursday,Afternoon,19,6.1,0,0,1,14:47,0
+11434,48.0,Female,Eye,Wednesday,Morning,3,2.8,3,3,1,11:05,0
+11261,36.0,Female,Dental,Wednesday,Evening,8,1.8,3,2,1,,1
+10399,36.0,Female,Dental,Wednesday,Afternoon,28,4.1,3,0,1,15:12,0
+10946,40.0,Male,Skin,Monday,Afternoon,0,4.7,4,0,1,15:54,0
+11330,23.0,Male,Eye,Friday,Morning,7,6.2,4,0,1,10:02,0
+11002,34.0,Male,General,Wednesday,Morning,26,2.6,4,0,1,09:59,0
+11247,40.0,Female,Dental,Friday,Afternoon,11,10.9,1,0,1,15:27,0
+10274,13.0,Male,General,Thursday,Morning,6,2.4,4,1,1,10:44,0
+10432,54.0,Male,General,Monday,Evening,1,3.4,2,1,1,19:30,0
+10094,17.0,Female,General,Monday,Evening,12,15.5,3,0,0,19:16,0
+11169,28.0,Male,Skin,Saturday,Evening,3,2.5,6,2,1,18:42,0
+11056,66.0,Female,General,Friday,Afternoon,8,6.1,2,0,1,15:04,0
+10736,24.0,Female,General,Wednesday,Morning,3,3.3,4,0,1,11:46,0
+10306,62.0,Female,Skin,Thursday,Afternoon,4,5.0,3,3,1,15:12,0
+10342,24.0,Male,Dental,Wednesday,Afternoon,1,4.8,6,0,1,13:31,0
+10625,70.0,Male,Eye,Wednesday,Morning,3,4.7,8,3,1,10:37,0
+10264,21.0,Male,Dental,Wednesday,Evening,2,6.1,7,3,1,19:44,0
+10162,56.0,Male,General,Thursday,Morning,2,12.2,1,0,1,10:05,0
+11109,22.0,Male,Dental,Saturday,Evening,1,3.1,0,0,0,18:53,0
+11318,35.0,Female,General,Wednesday,Evening,12,,3,0,1,17:48,0
+11306,22.0,Female,General,Friday,Afternoon,60,3.5,1,0,0,14:49,0
+10362,20.0,Female,General,Tuesday,Morning,4,10.0,6,0,0,11:58,0
+10113,37.0,Male,General,Tuesday,Morning,26,11.9,1,0,0,11:24,0
+10745,74.0,Male,General,Monday,Evening,1,,4,1,0,17:28,0
+10110,33.0,Male,General,Saturday,Afternoon,3,43.7,4,1,1,13:37,0
+11423,37.0,Male,General,Thursday,Evening,4,7.3,3,0,1,17:50,0
+10650,52.0,Male,Heart,Saturday,Evening,1,21.1,4,1,1,18:01,0
+10189,64.0,Female,Dental,Tuesday,Afternoon,31,8.2,5,0,1,15:52,0
+11019,28.0,Male,General,Tuesday,Morning,2,15.9,2,0,0,11:05,0
+10319,20.0,Male,Skin,Monday,Morning,8,5.7,2,0,1,09:43,0
+10449,62.0,Male,General,Tuesday,Afternoon,3,1.0,2,1,0,13:25,0
+11138,48.0,Male,General,Saturday,Afternoon,22,8.9,8,3,1,13:28,0
+10972,19.0,Female,Skin,Tuesday,Evening,4,8.2,5,1,0,,1
+11475,31.0,Female,General,Tuesday,Morning,47,5.5,3,0,1,11:57,0
+11097,50.0,Female,Dental,Wednesday,Evening,11,3.1,5,1,1,17:21,0
+10456,43.0,Male,Dental,Saturday,Morning,40,21.2,3,2,0,,1
+11239,22.0,Male,Eye,Monday,Evening,18,2.8,2,1,1,18:02,0
+10700,22.0,Female,Eye,Saturday,Afternoon,0,15.1,4,1,1,15:26,0
+10668,55.0,Male,Heart,Monday,Evening,18,6.8,4,3,1,19:25,0
+10983,26.0,Female,Heart,Monday,Morning,2,5.6,4,0,0,09:12,0
+10019,50.0,Male,Eye,Monday,Morning,5,2.7,3,1,1,10:25,0
+10830,31.0,Female,Dental,Tuesday,Afternoon,25,,3,1,1,15:09,0
+10184,42.0,Male,Skin,Monday,Morning,0,3.8,3,1,0,09:45,0
+10764,63.0,Female,Heart,Monday,Morning,8,11.4,3,0,1,11:52,0
+10388,42.0,Female,Skin,Monday,Morning,12,3.4,5,4,1,10:06,0
+10738,36.0,Female,Skin,Monday,Afternoon,5,2.6,4,0,0,13:31,0
+10682,42.0,Male,Skin,Tuesday,Afternoon,21,2.3,4,0,1,14:04,0
+11148,61.0,Female,Dental,Friday,Morning,16,6.8,6,0,0,11:26,0
+10573,63.0,Male,General,Saturday,Afternoon,1,3.2,1,0,1,13:02,0
+10520,-5.0,Male,General,Monday,Afternoon,9,5.3,1,0,0,,1
+11022,56.0,Male,Heart,Wednesday,Morning,22,6.3,1,0,1,09:08,0
+11280,10.0,Female,Dental,Monday,Evening,3,13.0,3,0,1,19:27,0
+11095,33.0,Female,General,Wednesday,Afternoon,18,13.6,3,3,1,13:30,0
+11143,58.0,Female,Heart,Wednesday,Morning,14,7.7,2,0,0,09:51,0
+10386,62.0,Male,Skin,Thursday,Afternoon,0,8.0,3,1,0,,1
+10257,90.0,Female,Skin,Saturday,Afternoon,6,5.2,6,1,1,13:14,0
+10213,34.0,Female,Dental,Thursday,Afternoon,14,8.9,2,0,1,14:58,0
+10260,37.0,Male,Skin,Wednesday,Afternoon,12,4.1,3,0,0,14:31,0
+10572,65.0,Female,Dental,Friday,Evening,4,5.8,6,2,1,19:30,0
+10820,58.0,Female,General,Thursday,Afternoon,7,5.2,3,1,1,,1
+10477,45.0,Male,General,Saturday,Morning,11,1.8,6,0,1,11:09,0
+10236,19.0,Female,Skin,Thursday,Morning,3,6.4,5,1,1,10:50,0
+10350,28.0,Female,Heart,Saturday,Evening,25,5.5,5,1,0,18:35,0
+11356,32.0,Female,General,Wednesday,Morning,4,5.3,6,1,1,09:46,0
+11400,27.0,Male,General,Friday,Afternoon,9,16.4,7,3,1,15:54,0
+11258,26.0,Female,Eye,Saturday,Afternoon,9,5.0,3,0,1,13:15,0
+10022,37.0,Female,Eye,Friday,Morning,14,2.3,1,0,1,09:43,0
+11453,51.0,Female,General,Wednesday,Evening,13,12.9,6,5,0,19:30,0
+10728,41.0,Female,Dental,Wednesday,Morning,60,3.9,3,1,0,,1
+10308,50.0,Female,General,Friday,Morning,1,7.1,2,0,1,11:17,0
+10679,24.0,Male,General,Monday,Evening,16,10.6,1,0,0,17:39,0
+11237,28.0,Female,Dental,Wednesday,Morning,31,13.9,3,1,1,11:13,0
+10071,10.0,Male,Skin,Wednesday,Evening,4,11.8,3,1,1,17:33,0
+11357,5.0,Female,Dental,Tuesday,Evening,30,3.1,4,1,1,17:39,0
+10769,41.0,Female,General,Monday,Morning,13,4.2,6,0,1,09:30,0
+10705,16.0,Male,Heart,Monday,Morning,38,8.8,4,0,1,10:29,0
+11115,38.0,Male,Skin,Wednesday,Morning,2,5.3,1,1,1,10:17,0
+10021,25.0,Male,Skin,Monday,Morning,2,11.8,1,0,1,11:28,0
+10092,43.0,Female,Eye,Thursday,Evening,11,8.3,2,0,1,17:36,0
+10353,23.0,Male,Skin,Saturday,Afternoon,7,2.9,4,4,1,15:13,0
+11480,30.0,Female,Heart,Wednesday,Morning,9,9.4,7,6,0,09:09,0
+10333,47.0,Female,General,Wednesday,Morning,4,1.8,1,0,1,11:40,0
+11320,36.0,Female,Heart,Monday,Evening,21,6.2,1,0,0,18:14,0
+10892,41.0,Male,Dental,Thursday,Afternoon,0,2.6,5,0,0,15:27,0
+10513,20.0,Male,Dental,Saturday,Evening,5,7.2,3,0,1,,1
+10129,31.0,Female,Skin,Saturday,Afternoon,4,19.9,8,7,1,14:34,0
+10698,37.0,Female,Skin,Wednesday,Afternoon,18,12.9,1,0,0,14:41,0
+10085,25.0,Male,General,Tuesday,Afternoon,25,10.9,4,0,1,,1
+11201,25.0,Male,Dental,Saturday,Morning,33,3.3,1,0,1,10:27,0
+11087,23.0,Female,Eye,Monday,Morning,18,7.7,4,0,1,10:03,0
+11380,37.0,Male,,Saturday,Evening,11,4.4,3,0,1,19:56,0
+10324,46.0,Male,Skin,Monday,Morning,30,5.4,3,0,0,09:08,0
+11216,199.0,Male,General,Tuesday,Afternoon,1,,3,1,0,15:19,0
+11279,34.0,Male,General,Monday,Morning,5,3.4,2,1,0,,1
+11174,51.0,Male,Skin,Thursday,Evening,8,6.2,5,2,0,19:11,0
+11293,65.0,Male,Skin,Monday,Morning,11,,1,0,1,09:50,0
+10403,13.0,Male,Dental,Wednesday,Afternoon,3,8.7,2,2,0,13:08,0
+10551,51.0,Male,General,Thursday,Morning,27,,3,0,1,09:55,0
+10008,42.0,Male,Eye,Tuesday,Evening,3,8.8,2,0,1,17:51,0
+10312,23.0,Female,Dental,Wednesday,Evening,10,5.3,3,1,1,,1
+11498,71.0,Female,Dental,Wednesday,Morning,3,6.3,3,0,1,11:08,0
+10458,26.0,Male,Eye,Saturday,Evening,17,4.1,4,0,0,18:48,0
+10542,22.0,Female,Dental,Friday,Morning,13,6.2,3,1,1,11:34,0
+10355,22.0,Female,Heart,Monday,Afternoon,11,14.2,2,0,0,15:07,0
+10576,8.0,Female,Eye,Saturday,Morning,6,4.1,4,0,1,09:56,0
+10103,23.0,Female,Eye,Monday,Morning,17,,4,2,1,,1
+11250,58.0,Male,Skin,Thursday,Evening,5,4.2,4,0,0,19:47,0
+10942,77.0,Female,Dental,Wednesday,Evening,17,2.7,7,3,0,19:31,0
+10599,42.0,Male,General,Wednesday,Morning,6,,3,0,1,11:37,0
+10048,17.0,Female,,Tuesday,Evening,26,14.7,1,1,0,,1
+10337,22.0,Female,Dental,Saturday,Afternoon,3,12.8,4,4,0,,1
+10186,68.0,Female,General,Wednesday,Afternoon,14,1.8,4,3,1,15:32,0
+10172,41.0,Female,Skin,Friday,Afternoon,2,9.1,3,0,0,14:57,0
+10641,67.0,Female,General,Thursday,Evening,6,8.2,1,0,1,19:32,0
+10609,22.0,Female,Eye,Wednesday,Morning,3,3.4,3,1,0,09:31,0
+11045,19.0,Male,Dental,Thursday,Evening,12,4.4,7,4,0,,1
+11363,20.0,Female,Eye,Wednesday,Afternoon,22,3.0,3,0,0,14:10,0
+10062,52.0,Female,Skin,Saturday,Afternoon,1,4.9,4,1,0,15:27,0
+10908,35.0,Female,General,Thursday,Evening,1,6.6,6,1,1,18:23,0
+10497,40.0,Male,General,Monday,Morning,10,10.6,4,0,0,09:26,0
+10718,22.0,Male,General,Friday,Morning,1,,2,0,0,10:39,0
+11063,46.0,Female,Skin,Friday,Afternoon,11,4.0,7,0,1,13:20,0
+10286,36.0,Female,Eye,Wednesday,Morning,10,7.2,6,0,0,09:36,0
+10195,18.0,Male,General,Monday,Morning,6,2.4,1,0,1,09:26,0
+10364,15.0,Male,,Monday,Evening,6,8.1,5,1,1,17:35,0
+10762,11.0,Female,General,Tuesday,Evening,1,6.8,2,2,1,,1
+10931,25.0,Female,Eye,Tuesday,Evening,1,4.1,3,2,1,19:37,0
+10550,26.0,Male,Heart,Monday,Evening,7,5.2,1,0,0,17:56,0
+10533,38.0,Male,Skin,Wednesday,Morning,5,11.3,7,4,1,10:45,0
+10480,42.0,Female,Dental,Monday,Morning,8,6.8,0,0,0,09:20,0
+11154,42.0,Female,Heart,Monday,Evening,10,2.6,3,0,0,19:35,0
+11374,48.0,Female,Dental,Monday,Morning,15,6.4,4,1,0,09:44,0
+10772,69.0,Female,Eye,Friday,Morning,5,6.3,2,0,1,10:46,0
+11477,43.0,Female,,Tuesday,Afternoon,6,6.1,1,0,1,13:40,0
+11347,31.0,Female,Heart,Saturday,Morning,6,17.3,3,2,0,10:39,0
+11449,43.0,Male,General,Friday,Evening,21,0.7,3,2,1,18:57,0
+11246,65.0,Male,,Saturday,Evening,57,5.2,0,0,0,,1
+10886,33.0,Female,Dental,Saturday,Afternoon,6,8.6,4,1,1,15:42,0
+11465,25.0,Female,Heart,Thursday,Evening,0,4.7,5,3,1,17:18,0
+11319,21.0,Female,Eye,Monday,Evening,5,12.2,6,1,0,,1
+10128,75.0,Female,General,Monday,Afternoon,1,2.6,3,0,0,14:46,0
+10788,32.0,Female,Skin,Friday,Evening,20,5.5,4,0,1,18:26,0
+11311,25.0,Male,General,Wednesday,Evening,9,4.2,1,0,1,17:08,0
+10170,21.0,Female,General,Saturday,Evening,12,9.1,2,0,1,18:58,0
+10120,20.0,Female,Skin,Wednesday,Afternoon,5,1.9,3,0,1,15:08,0
+11267,58.0,Female,Skin,Wednesday,Morning,1,28.6,3,0,0,09:54,0
+10558,49.0,Female,General,Saturday,Evening,1,2.6,1,0,1,18:59,0
+10706,30.0,Male,Dental,Wednesday,Morning,14,5.1,2,0,1,11:00,0
+11448,30.0,Female,Skin,Friday,Morning,2,7.5,4,0,0,11:59,0
+10503,34.0,Male,Skin,Monday,Evening,4,15.9,3,0,0,19:22,0
+11478,60.0,Female,General,Wednesday,Evening,5,9.1,10,7,1,19:26,0
+10712,62.0,Female,Skin,Friday,Morning,1,,3,0,1,10:40,0
+10201,40.0,Female,Dental,Tuesday,Morning,8,5.5,2,0,1,,1
+10716,32.0,Male,Skin,Thursday,Morning,21,18.4,6,3,1,,1
+10250,58.0,Male,Heart,Thursday,Morning,3,2.9,2,1,1,09:11,0
+10316,40.0,Male,Dental,Tuesday,Morning,13,2.4,2,0,0,11:14,0
+10147,31.0,Female,Eye,Thursday,Morning,7,8.7,3,0,1,09:45,0
+11052,53.0,Female,General,Thursday,Afternoon,20,11.9,5,1,1,15:05,0
+10771,21.0,Female,General,Wednesday,Afternoon,23,7.9,2,0,1,14:06,0
+10420,61.0,Male,General,Monday,Morning,8,12.6,3,2,1,10:19,0
+11437,69.0,Female,Dental,Thursday,Morning,40,7.5,4,1,0,,1
+10142,60.0,Female,General,Tuesday,Afternoon,7,8.1,1,0,1,13:47,0
+10881,47.0,Female,Heart,Saturday,Morning,6,13.0,2,0,0,10:08,0
+10473,41.0,Female,Eye,Friday,Evening,15,4.1,2,0,1,19:06,0
+11302,41.0,Female,General,Thursday,Evening,4,6.2,3,0,1,18:30,0
+10356,58.0,Male,Dental,Tuesday,Morning,3,3.1,3,1,0,11:24,0
+11441,9.0,Female,General,Thursday,Afternoon,1,3.1,6,0,0,,1
+10336,13.0,Male,Eye,Wednesday,Afternoon,0,9.6,5,2,0,14:45,0
+10068,41.0,Male,Dental,Thursday,Afternoon,54,4.0,3,2,1,,1
+11364,63.0,Female,Eye,Monday,Afternoon,10,9.5,8,0,0,,1
+11470,57.0,Female,General,Thursday,Afternoon,14,7.1,2,0,0,14:42,0
+11114,20.0,Male,Dental,Friday,Afternoon,9,5.2,5,3,0,13:43,0
+10083,54.0,Male,Heart,Saturday,Evening,5,4.8,3,1,0,17:25,0
+10326,84.0,Female,Heart,Wednesday,Morning,18,10.6,3,2,0,10:16,0
+11401,48.0,Female,Skin,Thursday,Morning,0,4.2,5,1,1,10:14,0
+11035,40.0,Male,Dental,Saturday,Morning,7,2.5,4,2,0,10:20,0
+10016,47.0,Female,General,Monday,Afternoon,20,4.1,2,0,0,14:41,0
+10159,75.0,Male,General,Wednesday,Morning,6,6.8,3,0,1,11:29,0
+10422,19.0,Male,General,Monday,Evening,3,3.6,3,1,0,19:34,0
+10850,27.0,Female,General,Monday,Evening,51,2.4,2,0,1,,1
+10733,33.0,Male,Heart,Saturday,Afternoon,7,18.8,4,1,1,14:19,0
+11326,33.0,Male,General,Monday,Morning,4,13.8,4,1,0,11:49,0
+10548,16.0,Female,Skin,Wednesday,Evening,6,12.9,2,1,1,17:22,0
+10945,37.0,Female,Eye,Wednesday,Morning,37,3.7,3,0,1,10:56,0
+11149,60.0,Female,Heart,Tuesday,Afternoon,27,11.6,2,0,0,15:50,0
+10725,59.0,Female,General,Tuesday,Morning,4,1.7,2,0,0,09:56,0
+10775,31.0,Male,Eye,Monday,Afternoon,1,2.9,1,0,0,,1
+10557,45.0,Male,Skin,Monday,Morning,17,7.6,4,3,1,10:12,0
+11331,26.0,Female,General,Monday,Afternoon,6,6.3,4,2,0,14:11,0
+11473,24.0,Male,Heart,Wednesday,Morning,1,17.4,3,1,1,10:37,0
+10591,12.0,Female,General,Saturday,Afternoon,7,1.7,3,3,0,,1
+10100,42.0,Male,General,Saturday,Afternoon,1,5.4,4,1,1,14:07,0
+10329,18.0,Male,Dental,Tuesday,Evening,12,20.4,5,2,0,,1
+10583,37.0,Female,Eye,Saturday,Morning,30,5.4,4,0,0,11:58,0
+11144,44.0,Female,Eye,Tuesday,Morning,15,9.5,4,3,1,11:57,0
+10084,33.0,Male,General,Saturday,Morning,5,1.9,1,0,1,10:50,0
+10003,38.0,Female,Skin,Saturday,Afternoon,19,22.4,4,2,1,14:40,0
+11444,53.0,Female,Eye,Thursday,Morning,0,7.7,5,1,1,10:28,0
+11112,37.0,Female,Heart,Tuesday,Morning,8,2.4,1,0,1,,1
+11333,44.0,Female,General,Thursday,Morning,36,6.4,1,0,1,,1
+11049,39.0,Male,General,Saturday,Morning,4,1.5,1,0,1,09:23,0
+11041,36.0,Male,Dental,Wednesday,Morning,12,4.4,3,0,1,10:40,0
+11417,80.0,Female,Dental,Saturday,Morning,1,7.1,7,0,0,10:06,0
+10216,22.0,Female,Skin,Wednesday,Evening,1,1.8,1,0,1,18:45,0
+11254,56.0,Male,General,Wednesday,Morning,16,4.3,2,1,1,09:35,0
+10489,31.0,Female,Dental,Monday,Evening,6,3.7,2,2,0,,1
+10495,16.0,Male,Skin,Tuesday,Morning,1,4.7,6,3,1,10:39,0
+10081,87.0,Male,General,Friday,Morning,1,5.2,1,0,1,09:27,0
+10038,29.0,Female,Heart,Thursday,Morning,16,4.1,2,0,0,,1
+11421,34.0,Male,Skin,Monday,Evening,14,7.0,2,0,1,17:07,0
+10732,29.0,Male,Skin,Monday,Morning,8,12.4,1,0,0,09:01,0
+11032,28.0,Female,Skin,Saturday,Morning,5,8.6,5,1,0,09:33,0
+10607,34.0,Female,Skin,Tuesday,Morning,1,12.3,6,1,0,09:27,0
+11287,44.0,Female,Heart,Wednesday,Morning,29,9.0,6,0,1,09:37,0
+10183,33.0,Female,Dental,Tuesday,Afternoon,9,1.9,1,0,0,14:14,0
+10375,14.0,Female,Skin,Tuesday,Morning,13,11.4,4,0,1,09:52,0
+10499,16.0,Male,General,Saturday,Morning,4,2.4,2,1,1,10:13,0
+10981,20.0,Female,Dental,Friday,Afternoon,5,16.1,5,5,1,,1
+10067,16.0,Female,General,Monday,Morning,18,32.7,3,2,1,,1
+10902,30.0,Female,Eye,Monday,Morning,1,6.5,4,1,0,,1
+10437,34.0,Female,General,Friday,Afternoon,5,8.1,2,1,1,15:05,0
+11195,14.0,Male,General,Friday,Evening,13,24.5,1,0,1,18:05,0
+10408,63.0,Female,General,Friday,Morning,6,3.6,3,2,1,11:13,0
+10785,26.0,Female,Skin,Friday,Morning,2,6.6,4,2,1,10:35,0
+10924,36.0,Female,General,Saturday,Afternoon,22,3.1,2,0,1,13:26,0
+10996,31.0,Male,General,Wednesday,Morning,7,12.9,0,0,1,09:29,0
+10173,47.0,Male,Skin,Friday,Afternoon,4,2.5,3,1,1,14:11,0
+11089,42.0,Female,Skin,Thursday,Evening,5,6.8,1,0,1,19:54,0
+11269,40.0,Female,General,Wednesday,Morning,0,13.0,6,0,1,11:44,0
+10331,78.0,Male,Skin,Wednesday,Evening,3,33.9,2,0,1,18:13,0
+11497,66.0,Male,Skin,Monday,Evening,0,3.6,0,0,1,19:39,0
+10285,34.0,Male,General,Wednesday,Morning,3,3.7,4,1,1,10:04,0
+10958,44.0,Female,General,Saturday,Morning,13,15.2,4,0,0,11:53,0
+11066,89.0,Male,General,Tuesday,Evening,7,10.0,4,0,1,17:50,0
+11187,20.0,Female,General,Friday,Afternoon,20,27.4,2,0,0,14:23,0
+10505,38.0,Male,General,Monday,Afternoon,2,5.7,4,1,0,14:48,0
+11248,52.0,Male,General,Saturday,Morning,3,1.6,2,0,0,10:38,0
+10233,42.0,Male,General,Monday,Morning,20,7.0,5,1,0,10:53,0
+11297,66.0,Female,Skin,Saturday,Morning,7,3.0,4,0,1,11:44,0
+10927,19.0,Male,General,Tuesday,Afternoon,5,10.5,3,1,1,15:41,0
+10774,34.0,Female,Skin,Tuesday,Evening,8,2.0,2,1,1,19:34,0
+10613,16.0,Female,General,Wednesday,Evening,8,,4,2,1,,1
+10676,43.0,Female,Dental,Tuesday,Morning,15,2.3,4,4,1,10:03,0
+10744,16.0,Male,General,Wednesday,Morning,4,8.0,1,0,1,09:49,0
+10795,14.0,Male,Dental,Monday,Morning,3,3.9,4,1,0,11:21,0
+11431,70.0,Female,Dental,Thursday,Evening,2,10.3,3,1,1,19:56,0
+11181,61.0,Male,,Tuesday,Morning,1,4.7,3,0,1,10:53,0
+10509,48.0,Female,Dental,Saturday,Morning,19,8.2,5,0,1,11:50,0
+11342,45.0,Male,Eye,Monday,Evening,9,3.8,4,1,1,19:55,0
+10811,13.0,Male,Skin,Friday,Morning,12,3.9,6,0,1,10:36,0
+10271,15.0,Female,General,Saturday,Afternoon,6,5.9,2,2,1,,1
+10602,50.0,Female,Skin,Saturday,Evening,5,1.9,5,0,1,18:05,0
+10461,24.0,Female,Skin,Thursday,Afternoon,1,5.8,9,0,0,14:50,0
+10561,31.0,Male,Dental,Wednesday,Afternoon,0,2.6,2,0,0,13:03,0
+11271,22.0,Male,Dental,Thursday,Morning,15,5.0,5,0,0,11:57,0
+11217,15.0,Female,Heart,Thursday,Afternoon,9,3.4,4,0,1,14:24,0
+10061,39.0,Female,General,Tuesday,Morning,5,1.4,5,1,0,09:33,0
+10202,25.0,Female,General,Saturday,Evening,9,2.2,5,3,1,19:06,0
+10266,66.0,Female,Heart,Friday,Evening,6,3.9,4,1,1,18:37,0
+10493,21.0,Female,Dental,Saturday,Morning,8,8.1,3,0,1,11:26,0
+11028,19.0,Male,Eye,Friday,Morning,23,10.8,2,0,0,,1
+10400,20.0,Female,General,Friday,Afternoon,49,4.9,4,3,1,,1
+11409,29.0,Male,Dental,Wednesday,Morning,1,16.5,3,1,1,11:15,0
+10280,41.0,Female,Dental,Tuesday,Evening,12,5.8,2,0,1,17:31,0
+10302,18.0,Female,General,Tuesday,Evening,18,6.1,2,1,1,17:25,0
+10697,33.0,Male,,Thursday,Afternoon,9,13.6,3,1,0,,1
+10918,32.0,Female,General,Monday,Afternoon,10,5.2,1,1,1,15:42,0
+11123,16.0,Female,General,Tuesday,Morning,3,9.5,1,0,0,10:00,0
+10029,22.0,Male,Skin,Saturday,Afternoon,8,1.2,3,0,1,14:28,0
+10130,44.0,Male,Eye,Thursday,Afternoon,0,3.4,10,0,0,15:10,0
+10241,47.0,Male,Eye,Friday,Morning,9,14.8,5,1,0,11:53,0
+10695,68.0,Male,Dental,Wednesday,Afternoon,9,4.7,7,2,1,13:48,0
+10653,52.0,Male,Dental,Wednesday,Morning,17,12.6,4,1,1,09:04,0
+11225,29.0,Male,Eye,Wednesday,Morning,11,32.4,6,1,0,,1
+10814,60.0,Male,Skin,Wednesday,Evening,3,9.3,1,1,1,17:17,0
+10182,40.0,Female,General,Wednesday,Evening,20,7.1,3,2,1,,1
+10587,15.0,Female,Skin,Wednesday,Afternoon,20,7.8,3,0,1,14:18,0
+11015,34.0,Female,Eye,Monday,Evening,7,14.6,2,1,1,19:05,0
+10452,29.0,Male,General,Saturday,Morning,24,8.0,4,0,1,09:13,0
+11304,66.0,Male,Skin,Saturday,Morning,52,8.0,2,1,0,11:19,0
+11456,36.0,Female,Heart,Tuesday,Morning,1,4.5,4,0,0,10:36,0
+10543,64.0,Female,General,Saturday,Afternoon,1,4.8,1,0,1,14:16,0
+10127,29.0,Female,Dental,Saturday,Afternoon,5,9.5,2,0,0,13:18,0
+10941,12.0,Female,Eye,Thursday,Afternoon,13,20.5,4,1,1,14:18,0
+10348,28.0,Female,Dental,Friday,Afternoon,13,5.5,1,0,0,15:10,0
+11116,88.0,Male,Dental,Tuesday,Afternoon,6,7.2,4,0,1,15:54,0
+10720,50.0,Female,Dental,Friday,Morning,16,3.1,5,0,1,,1
+10998,17.0,Male,Dental,Monday,Afternoon,15,2.2,1,1,1,,1
+11377,28.0,Female,Skin,Monday,Afternoon,7,9.7,5,0,0,15:27,0
+10739,17.0,Female,Skin,Thursday,Morning,17,19.6,3,1,0,10:36,0
+10392,40.0,Male,,Tuesday,Morning,0,2.7,2,1,1,10:24,0
+11301,23.0,Male,Skin,Monday,Morning,2,4.5,3,0,0,10:16,0
+10117,41.0,Male,Heart,Monday,Morning,8,7.0,1,0,0,10:16,0
+10105,54.0,Female,Eye,Wednesday,Morning,2,6.4,1,0,1,10:54,0
+11229,29.0,Female,General,Thursday,Evening,8,9.9,4,0,0,,1
+10810,45.0,Female,Skin,Saturday,Morning,4,3.4,3,1,1,11:41,0
+10380,29.0,Female,Heart,Wednesday,Afternoon,3,16.9,1,0,1,,1
+10665,60.0,Male,General,Wednesday,Afternoon,0,10.7,3,1,1,13:33,0
+11372,31.0,Male,Dental,Friday,Evening,4,5.1,3,2,1,19:29,0
+11054,24.0,Male,Eye,Tuesday,Morning,20,4.7,4,0,1,10:52,0
+11266,34.0,Male,Eye,Wednesday,Evening,5,6.7,2,2,1,19:48,0
+10352,55.0,Female,Eye,Thursday,Morning,4,6.0,3,0,1,10:33,0
+10294,31.0,Female,Skin,Monday,Afternoon,8,,3,0,0,13:10,0
+11145,49.0,Female,General,Wednesday,Morning,19,9.8,3,0,0,11:12,0
+10867,27.0,Female,General,Tuesday,Evening,47,5.3,1,0,1,17:32,0
+10756,26.0,Male,General,Saturday,Evening,4,23.8,3,2,1,18:43,0
+10985,31.0,Female,Skin,Wednesday,Morning,7,1.8,6,1,0,11:00,0
+10092,43.0,Female,Eye,Thursday,Evening,11,8.3,2,0,1,17:36,0
+10024,49.0,Female,Heart,Thursday,Afternoon,3,18.8,5,0,0,15:35,0
+11469,53.0,Male,General,Monday,Morning,44,7.1,3,1,0,,1
+10950,10.0,Female,General,Thursday,Morning,24,14.8,3,1,1,,1
+10091,29.0,Female,Dental,Saturday,Afternoon,16,5.7,3,1,1,15:33,0
+10628,37.0,Male,Skin,Saturday,Evening,51,9.0,3,0,0,,1
+10524,51.0,Female,Dental,Tuesday,Afternoon,17,3.7,2,1,0,14:12,0
+11083,27.0,Female,Skin,Monday,Afternoon,42,5.8,2,1,0,,1
+10888,90.0,Male,Dental,Monday,Afternoon,12,2.0,2,0,0,14:24,0
+10864,16.0,Male,Eye,Monday,Evening,3,,5,4,1,19:49,0
+11105,28.0,Female,Skin,Tuesday,Evening,10,0.7,6,0,0,18:14,0
+11343,44.0,Male,Skin,Thursday,Evening,40,23.6,4,0,0,17:25,0
+10986,45.0,Male,Dental,Saturday,Morning,5,15.5,3,0,0,10:17,0
+11162,43.0,Male,Eye,Thursday,Evening,44,,3,1,1,17:07,0
+10889,30.0,Male,Skin,Friday,Afternoon,2,1.5,1,0,1,15:00,0
+11460,9.0,Male,Eye,Thursday,Afternoon,8,3.8,2,1,1,,1
+10620,46.0,Female,Skin,Friday,Morning,6,,8,1,0,11:50,0
+10826,33.0,Female,Heart,Friday,Morning,9,7.3,2,1,1,11:58,0
+11317,67.0,Female,General,Wednesday,Afternoon,1,7.7,6,4,1,13:40,0
+10224,32.0,Female,Skin,Saturday,Afternoon,7,7.7,4,0,0,14:50,0
+11360,19.0,Female,General,Monday,Afternoon,15,22.5,3,1,0,,1
+10214,37.0,Female,General,Saturday,Morning,2,5.1,2,0,0,10:10,0
+10742,9.0,Female,Skin,Thursday,Evening,10,18.4,4,0,1,19:06,0
+10601,56.0,Female,Skin,Saturday,Afternoon,3,2.5,3,0,1,14:22,0
+11131,58.0,Female,Skin,Wednesday,Afternoon,1,,1,0,0,,1
+10828,27.0,Male,Dental,Wednesday,Evening,7,5.1,4,0,1,17:24,0
+10078,38.0,Female,General,Saturday,Morning,5,8.8,2,0,1,10:59,0
+10803,59.0,Male,Dental,Wednesday,Morning,12,13.9,3,3,0,,1
+10001,41.0,Female,General,Friday,Afternoon,4,6.9,2,0,1,15:29,0
+10389,37.0,Female,General,Saturday,Morning,0,3.7,5,0,1,11:07,0
+10585,16.0,Female,Eye,Wednesday,Evening,6,1.9,4,3,1,17:51,0
+10440,26.0,Male,General,Monday,Afternoon,9,3.6,3,1,0,,1
+10644,72.0,Male,Heart,Saturday,Evening,5,4.3,3,0,1,19:47,0
+10824,28.0,Male,General,Monday,Evening,3,6.0,3,2,1,19:01,0
+10574,36.0,Female,General,Friday,Morning,2,2.7,7,2,1,09:14,0
+10802,20.0,Female,Heart,Thursday,Evening,1,9.3,8,3,1,19:52,0
+11387,75.0,Male,General,Tuesday,Morning,4,4.0,5,1,0,11:32,0
+11273,48.0,Female,Eye,Saturday,Evening,8,3.5,3,0,1,18:10,0
+10552,25.0,Male,Heart,Friday,Morning,3,8.1,3,0,1,11:36,0
+10696,5.0,Female,General,Friday,Afternoon,10,10.8,3,0,0,13:47,0
+10298,40.0,Female,Eye,Wednesday,Afternoon,5,11.1,5,1,0,13:24,0
+10546,43.0,Female,Eye,Wednesday,Afternoon,9,4.4,4,2,1,13:58,0
+10544,26.0,Female,General,Wednesday,Morning,9,5.8,5,3,1,11:40,0
+10278,49.0,Male,Dental,Thursday,Afternoon,0,5.7,3,1,0,14:15,0
+11091,47.0,Male,General,Tuesday,Evening,2,8.3,1,0,0,18:21,0
+10323,32.0,Female,General,Thursday,Morning,6,4.4,6,0,0,11:57,0
+10491,31.0,Female,Eye,Monday,Afternoon,5,4.3,3,0,1,13:00,0
+10991,51.0,Male,Skin,Thursday,Morning,1,3.2,2,2,1,11:44,0
+10783,38.0,Male,Skin,Saturday,Morning,5,7.5,4,1,1,09:49,0
+11159,45.0,Female,General,Friday,Afternoon,15,1.0,3,2,1,15:06,0
+10989,30.0,Female,General,Thursday,Morning,16,9.7,4,1,1,10:02,0
+11026,21.0,Female,Skin,Wednesday,Morning,37,4.7,5,4,1,,1
+11384,14.0,Female,Skin,Monday,Morning,0,8.1,2,0,0,10:46,0
+11135,47.0,Female,Eye,Thursday,Morning,9,6.6,2,0,0,09:58,0
+10982,18.0,Female,General,Monday,Afternoon,2,8.1,1,1,1,14:37,0
+11191,36.0,Male,General,Tuesday,Evening,2,2.9,2,1,0,,1
+11188,33.0,Female,Dental,Saturday,Evening,33,26.7,7,1,1,18:56,0
+10222,27.0,Male,Eye,Wednesday,Afternoon,6,3.0,3,0,1,14:29,0
+11037,55.0,Female,Dental,Thursday,Afternoon,3,1.1,4,0,1,14:50,0
+11324,34.0,Female,General,Wednesday,Morning,18,10.9,1,0,1,,1
+11277,83.0,Female,Dental,Wednesday,Morning,19,6.1,4,1,1,09:30,0
+10331,78.0,Male,Skin,Wednesday,Evening,3,33.9,2,0,1,18:13,0
+10777,43.0,Male,General,Saturday,Morning,31,2.2,3,2,1,09:39,0
+10007,44.0,Female,General,Friday,Afternoon,0,6.1,7,2,0,15:36,0
+10310,20.0,Female,Skin,Tuesday,Evening,44,5.9,3,1,1,,1
+11099,39.0,Male,Dental,Monday,Morning,24,4.5,1,0,1,,1
+11215,86.0,Female,Skin,Tuesday,Evening,4,5.1,2,0,1,17:43,0
+10282,24.0,Male,General,Monday,Morning,8,2.6,4,1,0,,1
+10874,68.0,Male,General,Saturday,Afternoon,4,8.6,3,1,1,15:09,0
+11140,18.0,Male,Skin,Thursday,Morning,33,7.7,4,2,1,10:12,0
+10149,68.0,Male,Skin,Saturday,Afternoon,7,7.2,4,2,1,13:04,0
+10398,36.0,Male,General,Monday,Evening,5,14.5,0,0,0,18:24,0
+11069,29.0,Female,Dental,Wednesday,Morning,8,12.1,2,1,0,11:39,0
+10328,47.0,Male,General,Tuesday,Afternoon,7,0.9,4,0,1,14:25,0
+10487,21.0,Male,General,Wednesday,Afternoon,15,3.6,5,0,1,14:27,0
+10578,49.0,Female,Dental,Friday,Morning,4,20.8,4,2,0,09:56,0
+10664,42.0,Female,General,Friday,Morning,13,9.0,5,0,1,10:49,0
+10523,55.0,Female,,Wednesday,Afternoon,39,,6,2,1,,1
+10916,48.0,Male,Heart,Wednesday,Morning,3,5.6,1,1,1,09:27,0
+10619,26.0,Female,General,Tuesday,Afternoon,12,1.2,2,2,1,15:19,0
+10272,27.0,Female,Eye,Saturday,Evening,6,17.6,4,0,1,17:01,0
+11038,45.0,Male,General,Friday,Evening,21,4.0,3,0,1,18:42,0
+10800,44.0,Female,Heart,Tuesday,Morning,5,3.5,1,0,0,09:36,0
+10087,18.0,Female,Eye,Monday,Morning,11,5.2,5,0,1,09:09,0
+10165,50.0,Male,Skin,Wednesday,Evening,1,10.1,3,0,1,17:30,0
+11305,39.0,Female,General,Thursday,Morning,3,10.1,5,2,1,09:09,0
+10626,21.0,Female,Dental,Tuesday,Evening,9,22.1,3,2,1,18:22,0
+10556,47.0,Male,Dental,Saturday,Evening,13,12.8,6,2,0,,1
+10194,63.0,Female,Heart,Friday,Morning,23,4.4,2,2,1,,1
+10327,30.0,Female,General,Monday,Afternoon,2,12.4,3,1,0,13:31,0
+10344,90.0,Female,General,Monday,Evening,1,14.6,4,0,1,18:46,0
+10109,46.0,Male,General,Thursday,Afternoon,5,2.1,3,1,1,15:01,0
+10156,30.0,Female,General,Monday,Afternoon,33,7.3,5,1,1,13:03,0
+10531,37.0,Female,,Monday,Morning,8,7.4,3,0,1,10:54,0
+11206,8.0,Male,Skin,Friday,Afternoon,14,3.2,4,0,0,,1
+10376,56.0,Male,General,Tuesday,Afternoon,3,2.2,3,0,1,13:01,0
+10721,22.0,Female,General,Tuesday,Morning,2,4.3,1,0,0,,1
+10848,27.0,Female,Eye,Thursday,Evening,5,4.4,3,1,1,19:49,0
+10481,13.0,Female,General,Wednesday,Afternoon,4,2.3,3,0,1,15:54,0
+11257,54.0,Male,Skin,Tuesday,Afternoon,5,3.2,6,2,1,13:50,0
+10689,64.0,Female,General,Wednesday,Morning,31,,2,1,1,10:23,0
+11493,26.0,Male,General,Friday,Afternoon,6,7.2,3,2,0,,1
+11432,38.0,Female,Dental,Friday,Morning,16,2.2,3,1,1,10:15,0
+11278,45.0,Female,General,Saturday,Morning,20,9.9,5,2,1,10:59,0
+10472,60.0,Male,General,Saturday,Evening,12,51.0,3,0,1,18:13,0
+11274,43.0,Female,Dental,Tuesday,Morning,8,5.2,4,0,0,11:29,0
+10017,33.0,Female,Skin,Wednesday,Afternoon,9,,1,1,0,15:10,0
+10746,46.0,Male,General,Thursday,Evening,11,2.3,7,1,1,17:17,0
+11492,23.0,Male,General,Friday,Morning,2,4.3,7,1,0,11:20,0
+10076,14.0,Female,General,Tuesday,Afternoon,7,9.2,4,3,1,15:32,0
+10135,38.0,Female,,Tuesday,Afternoon,9,0.7,4,3,0,,1
+10002,50.0,Female,Skin,Tuesday,Morning,8,14.0,7,1,1,09:19,0
+10438,25.0,Male,Skin,Wednesday,Afternoon,3,3.2,1,1,1,14:13,0
+11007,19.0,Female,General,Friday,Afternoon,2,,5,2,1,,1
+10320,71.0,Female,General,Monday,Afternoon,8,1.4,0,0,0,13:11,0
+11080,39.0,Female,Dental,Monday,Morning,15,1.4,3,0,1,11:17,0
+11488,84.0,Male,Dental,Saturday,Morning,21,3.8,6,1,0,09:46,0
+10955,33.0,Female,General,Tuesday,Evening,7,10.4,3,1,0,17:04,0
+10849,33.0,Male,General,Wednesday,Afternoon,26,4.8,8,4,1,13:53,0
+10322,30.0,Male,Eye,Thursday,Afternoon,1,13.7,5,1,1,14:48,0
+10568,31.0,Male,General,Friday,Morning,9,3.5,3,1,0,10:10,0
+11234,25.0,Male,Heart,Thursday,Evening,21,7.0,2,0,0,17:57,0
+10252,30.0,Female,General,Thursday,Evening,15,3.2,6,2,1,18:43,0
+11240,11.0,Female,Dental,Friday,Afternoon,1,10.0,2,0,1,14:39,0
+11090,44.0,Female,Dental,Monday,Afternoon,6,,2,0,0,13:14,0
+11419,55.0,Male,Eye,Saturday,Evening,12,5.5,6,1,1,17:51,0
+10063,67.0,Female,Eye,Friday,Morning,36,13.9,2,1,1,11:09,0
+10729,69.0,Female,Eye,Monday,Afternoon,5,5.2,5,0,1,15:15,0
+10090,63.0,Female,General,Wednesday,Morning,9,1.7,6,0,0,11:16,0
+10766,58.0,Male,General,Friday,Morning,10,8.9,3,0,0,,1
+10702,44.0,Male,General,Thursday,Afternoon,11,3.6,1,1,1,14:08,0
+10157,47.0,Female,Dental,Friday,Evening,2,3.8,3,0,1,18:33,0
+10442,50.0,Male,Dental,Saturday,Morning,11,6.7,2,1,1,10:43,0
+11264,32.0,Male,General,Tuesday,Morning,18,4.6,4,4,0,,1
+11466,53.0,Female,General,Friday,Morning,4,5.8,4,0,1,09:48,0
+10415,40.0,Male,Eye,Monday,Morning,3,17.8,3,0,0,11:28,0
+10840,32.0,Female,General,Friday,Morning,1,9.9,5,1,1,10:29,0
+10553,34.0,Female,Skin,Thursday,Morning,3,2.2,2,0,0,09:37,0
+10512,27.0,Female,General,Thursday,Morning,4,6.6,5,4,1,09:10,0
+11390,33.0,Male,General,Wednesday,Afternoon,4,6.2,3,1,0,,1
+10522,27.0,Male,Dental,Thursday,Evening,13,6.9,2,0,0,17:21,0
+10862,27.0,Male,Skin,Saturday,Afternoon,11,15.9,3,1,1,13:53,0
+10683,44.0,Female,Dental,Monday,Morning,1,8.5,2,0,0,09:42,0
+10691,52.0,Female,Skin,Monday,Afternoon,22,6.4,3,0,1,13:35,0
+10474,19.0,Male,General,Tuesday,Morning,3,3.2,1,0,0,10:04,0
+11202,28.0,Female,Dental,Tuesday,Morning,10,15.5,4,4,0,,1
+11186,22.0,Male,Heart,Thursday,Evening,23,5.5,4,1,0,19:44,0
+11285,73.0,Female,General,Wednesday,Afternoon,5,7.8,4,2,0,15:16,0
+10181,40.0,Female,General,Saturday,Evening,2,11.3,7,1,1,19:26,0
+11361,37.0,Male,Dental,Saturday,Morning,45,6.0,1,1,0,,1
+10737,44.0,Female,Dental,Tuesday,Evening,7,6.7,4,2,1,19:30,0
+11367,33.0,Female,Heart,Monday,Morning,5,8.4,4,2,1,10:25,0
+10402,45.0,Male,General,Wednesday,Morning,2,3.7,2,1,0,09:15,0
+11059,54.0,Male,Skin,Tuesday,Morning,18,9.8,6,4,1,10:47,0
+10346,52.0,Female,General,Wednesday,Morning,22,5.4,5,1,0,09:44,0
+10678,90.0,Female,General,Monday,Evening,0,4.7,4,2,1,19:41,0
+10251,31.0,Female,Dental,Friday,Morning,45,1.4,1,0,1,10:25,0
+10296,49.0,Male,General,Friday,Morning,1,3.1,7,1,1,09:55,0
+11161,90.0,Female,Eye,Friday,Evening,6,21.9,1,0,0,17:00,0
+10961,4.0,Male,General,Friday,Afternoon,3,,3,2,0,13:58,0
+11027,45.0,Female,Dental,Saturday,Evening,15,5.0,2,0,0,,1
+10263,53.0,Female,General,Monday,Morning,7,3.6,1,0,1,10:40,0
+10121,89.0,Female,Heart,Saturday,Afternoon,6,3.4,1,0,1,14:19,0
+11365,39.0,Female,Eye,Wednesday,Afternoon,0,20.7,2,0,0,,1
+10693,42.0,Female,Skin,Wednesday,Evening,2,8.0,4,0,1,18:06,0
+10220,33.0,Female,Skin,Wednesday,Morning,3,15.2,4,1,1,09:18,0
+10268,40.0,Female,General,Monday,Evening,0,9.3,5,3,0,19:23,0
+10369,41.0,Male,Eye,Wednesday,Afternoon,4,18.8,4,0,1,15:12,0
+10193,28.0,Female,Dental,Monday,Evening,18,2.9,1,0,1,18:51,0
+10291,40.0,Female,General,Monday,Morning,6,7.3,6,5,0,11:11,0
+10709,48.0,Male,Eye,Monday,Afternoon,11,4.1,4,0,1,14:15,0
+11379,29.0,Male,General,Thursday,Morning,7,3.3,3,0,1,10:08,0
+11499,65.0,Female,General,Monday,Morning,15,8.0,4,0,1,11:11,0
+10929,40.0,Female,General,Monday,Evening,15,3.2,5,2,1,19:18,0
+10547,37.0,Male,General,Thursday,Afternoon,1,3.5,0,0,1,15:26,0
+10075,33.0,Male,General,Friday,Afternoon,12,16.2,3,0,1,14:06,0
+11221,56.0,Male,General,Thursday,Morning,1,7.5,4,1,1,10:15,0
+11219,31.0,Male,Dental,Wednesday,Afternoon,26,2.7,2,0,0,14:52,0
+10253,12.0,Male,General,Monday,Afternoon,5,17.4,3,2,1,,1
+10433,40.0,Male,General,Wednesday,Evening,0,8.0,2,0,0,19:51,0
+11405,21.0,Male,Skin,Monday,Morning,13,9.1,2,0,1,,1
+10597,48.0,Female,Heart,Saturday,Evening,0,5.8,2,1,1,18:55,0
+11413,52.0,Female,Skin,Monday,Afternoon,15,6.1,1,1,1,15:40,0
+10012,28.0,Male,General,Monday,Afternoon,6,2.8,4,1,1,15:17,0
+10749,17.0,Male,General,Saturday,Morning,5,9.4,1,0,0,10:39,0
+10655,21.0,Male,General,Thursday,Evening,20,3.3,1,1,1,,1
+10968,50.0,Female,Eye,Thursday,Morning,3,3.8,1,0,0,09:16,0
+10979,40.0,Female,Skin,Saturday,Morning,1,11.1,2,1,1,11:36,0
+10210,39.0,Male,Dental,Wednesday,Afternoon,24,3.8,2,0,1,14:49,0
+11403,25.0,Female,,Friday,Evening,26,17.0,3,1,1,17:03,0
+10782,33.0,Female,General,Friday,Evening,25,12.4,4,0,1,17:40,0
+11479,50.0,Male,Eye,Saturday,Afternoon,2,10.8,4,2,1,13:17,0
+10180,51.0,Female,General,Tuesday,Afternoon,30,4.6,3,2,1,,1
+11040,11.0,Female,Heart,Tuesday,Afternoon,10,3.5,2,2,0,14:38,0
+10514,36.0,Female,General,Tuesday,Afternoon,25,11.7,3,1,1,14:31,0
+10313,49.0,Female,General,Wednesday,Morning,21,,4,0,0,10:52,0
+10441,40.0,Male,General,Saturday,Afternoon,3,3.0,3,1,1,,1
+10622,37.0,Female,Eye,Tuesday,Afternoon,9,2.3,6,3,1,14:39,0
+10161,37.0,Female,General,Tuesday,Afternoon,10,6.9,3,1,1,14:59,0
+10967,21.0,Female,General,Monday,Evening,7,9.1,3,1,0,19:54,0
+10377,20.0,Female,Eye,Wednesday,Afternoon,0,,4,2,1,13:41,0
+10206,52.0,Female,Skin,Thursday,Afternoon,8,4.4,4,0,0,15:56,0
+10289,46.0,Female,Eye,Saturday,Afternoon,3,3.1,4,1,0,15:56,0
+10057,37.0,Female,General,Monday,Afternoon,18,13.5,0,0,1,13:28,0
+10685,31.0,Female,General,Thursday,Afternoon,9,3.8,2,0,0,13:39,0
+10385,48.0,Female,Skin,Saturday,Afternoon,1,5.3,3,1,1,14:22,0
+10501,53.0,Male,Heart,Monday,Morning,3,9.8,2,2,1,,1
+10917,70.0,Female,General,Wednesday,Afternoon,27,8.7,0,0,1,,1
+10836,39.0,Female,,Wednesday,Afternoon,3,12.5,2,0,0,15:11,0
+10232,58.0,Male,General,Wednesday,Evening,14,3.5,4,0,1,19:53,0
+11265,79.0,Male,Dental,Friday,Evening,14,5.6,2,0,0,18:29,0
+10426,80.0,Female,General,Tuesday,Evening,4,2.6,3,2,1,19:27,0
+11208,13.0,Female,Eye,Wednesday,Morning,4,1.1,6,1,1,11:19,0
+10311,16.0,Female,Dental,Thursday,Morning,1,10.5,1,0,1,10:46,0
+10590,29.0,Female,General,Thursday,Afternoon,2,6.1,0,0,1,15:41,0
+10238,58.0,Female,General,Friday,Morning,7,9.4,1,1,1,10:36,0
+10237,31.0,Male,Dental,Wednesday,Evening,22,8.7,3,0,0,,1
+10427,75.0,Male,General,Thursday,Afternoon,12,6.0,3,3,0,13:04,0
+10947,39.0,Female,General,Saturday,Morning,14,6.7,2,1,0,11:55,0
+11346,38.0,Female,General,Monday,Morning,5,12.4,3,1,0,10:06,0
+10582,27.0,Male,Eye,Tuesday,Evening,11,5.5,5,1,0,,1
+11490,35.0,Male,General,Wednesday,Afternoon,4,8.7,3,2,1,15:15,0
+10176,10.0,Female,Skin,Friday,Morning,44,,3,1,0,,1
+11132,8.0,Female,General,Friday,Morning,10,3.1,4,0,0,10:22,0
+10799,24.0,Male,General,Friday,Afternoon,8,3.0,3,0,0,13:27,0
+10953,20.0,Female,General,Tuesday,Afternoon,2,6.5,3,1,1,14:42,0
+10457,33.0,Female,Heart,Saturday,Evening,1,6.6,2,0,0,19:30,0
+10797,28.0,Female,Skin,Tuesday,Evening,10,12.4,2,0,1,19:24,0
+11316,33.0,Female,General,Wednesday,Afternoon,50,5.1,6,0,0,,1
+10804,16.0,Female,Eye,Saturday,Afternoon,1,12.6,2,0,1,15:10,0
+11455,27.0,Male,Skin,Friday,Afternoon,5,10.2,3,2,1,,1
+10318,29.0,Male,Skin,Thursday,Afternoon,2,7.4,3,0,1,13:02,0
+10336,13.0,Male,Eye,Wednesday,Afternoon,0,9.6,5,2,0,14:45,0
+10962,56.0,Male,Heart,Tuesday,Afternoon,4,4.8,5,2,1,13:33,0
+10672,40.0,Male,Skin,Friday,Evening,51,3.4,3,1,1,19:29,0
+11133,38.0,Female,General,Thursday,Evening,23,,4,2,0,,1
+10153,75.0,Female,General,Friday,Afternoon,11,1.7,3,0,0,13:45,0
+10559,23.0,Female,Dental,Wednesday,Afternoon,5,4.3,1,0,1,13:50,0
+11284,36.0,Male,General,Wednesday,Afternoon,27,4.7,3,0,0,,1
+11371,29.0,Male,General,Monday,Morning,27,25.2,4,1,0,09:10,0
+10999,46.0,Female,General,Thursday,Afternoon,10,19.0,3,1,0,15:35,0
+10954,57.0,Female,General,Saturday,Morning,2,9.1,3,0,1,11:30,0
+11276,28.0,Male,General,Thursday,Morning,13,3.5,4,0,1,09:18,0
+11369,17.0,Male,General,Friday,Afternoon,2,8.8,3,2,1,13:39,0
+10753,20.0,Female,General,Friday,Morning,0,2.3,4,0,1,09:51,0
+10847,33.0,Female,,Monday,Afternoon,5,7.5,3,0,0,,1
+11353,22.0,Female,Eye,Tuesday,Afternoon,19,6.2,2,1,1,,1
+10575,35.0,Male,General,Thursday,Morning,8,12.5,6,2,1,11:12,0
+11310,29.0,Female,General,Thursday,Morning,0,4.8,1,0,1,,1
+10265,64.0,Female,Eye,Wednesday,Morning,12,7.4,2,2,1,09:21,0
+10292,39.0,Female,Heart,Saturday,Morning,6,4.2,8,0,1,10:03,0
+11308,17.0,Female,General,Saturday,Afternoon,14,6.4,5,1,1,13:59,0
+10600,33.0,Male,Dental,Monday,Afternoon,11,6.2,3,2,1,13:57,0
+10957,38.0,Female,Dental,Monday,Morning,7,17.7,6,3,0,10:14,0
+10155,34.0,Female,Dental,Friday,Afternoon,26,5.2,1,0,1,14:44,0
+11350,29.0,Female,General,Friday,Morning,11,14.0,2,1,1,10:12,0
+10023,53.0,Female,Dental,Monday,Morning,42,8.9,0,0,1,,1
+11381,18.0,Female,General,Wednesday,Evening,32,4.4,7,0,1,,1
+11418,90.0,Male,Dental,Wednesday,Morning,7,4.1,5,1,0,10:30,0
+11211,47.0,Female,General,Saturday,Morning,8,10.5,4,1,1,10:55,0
+11281,29.0,Male,Dental,Wednesday,Morning,25,6.4,0,0,0,10:37,0
+11412,51.0,Male,General,Wednesday,Morning,11,5.6,7,0,0,10:59,0
+11408,17.0,Female,General,Wednesday,Evening,8,3.6,3,1,1,17:46,0
+10790,18.0,Female,Skin,Thursday,Afternoon,30,1.8,4,1,0,15:53,0
+10259,15.0,Male,Skin,Thursday,Morning,16,,2,1,1,11:51,0
+10228,58.0,Male,General,Wednesday,Morning,35,8.6,2,1,1,09:38,0
+10317,44.0,Female,General,Tuesday,Afternoon,1,3.0,4,1,1,15:07,0
+10926,11.0,Male,Skin,Tuesday,Afternoon,33,7.3,2,2,1,15:51,0
+10108,30.0,Male,General,Monday,Evening,15,5.5,1,0,1,19:10,0
+11383,53.0,Female,General,Saturday,Afternoon,3,7.5,1,0,1,13:32,0
+11157,52.0,Female,Eye,Thursday,Afternoon,2,1.9,3,1,0,15:32,0
+10428,38.0,Female,,Thursday,Morning,21,12.2,7,0,0,09:22,0
+10086,28.0,Female,Dental,Saturday,Evening,60,2.5,6,0,0,17:54,0
+11487,66.0,Female,Dental,Monday,Afternoon,36,3.3,3,0,0,,1
+10844,27.0,Male,General,Saturday,Evening,41,7.4,3,0,0,17:57,0
+11044,43.0,Male,Skin,Tuesday,Morning,20,3.7,0,0,1,11:10,0
+10593,14.0,Female,General,Thursday,Evening,20,6.8,5,2,0,,1
+10611,28.0,Male,,Monday,Afternoon,3,14.1,4,2,1,13:27,0
+11494,34.0,Male,Dental,Tuesday,Afternoon,20,3.2,3,1,1,,1
+10525,21.0,Male,Heart,Saturday,Morning,4,12.4,1,0,1,10:07,0
+10031,38.0,Female,General,Monday,Afternoon,23,11.0,4,0,0,15:15,0
+10011,61.0,Male,Eye,Thursday,Afternoon,29,,5,0,0,14:43,0
+11362,38.0,Female,General,Monday,Evening,5,7.4,5,2,0,17:26,0
+10439,17.0,Female,Eye,Wednesday,Evening,9,9.8,2,0,0,,1
+10343,52.0,Female,Eye,Monday,Evening,4,12.5,2,0,1,17:55,0
+10711,90.0,Male,Dental,Thursday,Morning,2,8.1,1,1,0,,1
+10835,60.0,Female,Skin,Monday,Morning,1,4.2,4,0,1,09:04,0
+10459,32.0,Female,Eye,Saturday,Morning,1,1.8,5,2,1,10:39,0
+10838,34.0,Male,General,Saturday,Morning,7,37.4,3,3,1,,1
+10670,50.0,Male,Dental,Thursday,Evening,5,4.6,7,0,0,18:22,0
+11124,45.0,Female,General,Saturday,Morning,4,4.8,4,0,0,09:58,0
+10126,90.0,Female,Skin,Tuesday,Morning,9,10.0,2,0,0,09:43,0
+10258,27.0,Female,General,Tuesday,Morning,8,8.4,4,2,0,11:34,0
+11189,30.0,Female,Skin,Thursday,Morning,10,2.9,3,1,1,09:42,0
+10827,32.0,Female,Dental,Tuesday,Morning,7,5.1,7,6,0,11:50,0
+10314,26.0,Male,Skin,Wednesday,Afternoon,5,9.0,7,5,0,,1
+10871,54.0,Female,Skin,Tuesday,Morning,30,5.4,3,0,1,09:10,0
+11057,23.0,Male,Dental,Wednesday,Morning,19,10.0,3,0,0,09:48,0
+10005,53.0,Male,,Tuesday,Morning,3,19.7,1,1,1,10:19,0
+11060,45.0,Female,Skin,Friday,Morning,4,,4,0,0,10:21,0
+10199,44.0,Female,Heart,Tuesday,Morning,1,51.7,2,0,1,10:21,0
+10629,12.0,Female,General,Tuesday,Afternoon,20,7.9,2,0,1,15:32,0
+10410,30.0,Female,Eye,Monday,Morning,41,2.9,7,0,0,,1
+11251,33.0,Female,Dental,Wednesday,Evening,1,18.3,5,1,1,18:39,0
+10717,66.0,Female,Heart,Friday,Morning,2,2.3,2,0,1,10:14,0
+11256,69.0,Female,Dental,Monday,Evening,14,10.0,6,4,0,,1
+10175,43.0,Female,General,Tuesday,Morning,7,2.4,1,0,1,,1
+11272,14.0,Female,General,Thursday,Evening,8,6.1,3,1,0,19:16,0
+11078,34.0,Female,Eye,Tuesday,Evening,1,13.3,2,1,0,19:27,0
+10470,32.0,Female,Dental,Tuesday,Morning,11,,6,0,1,09:50,0
+10203,39.0,Female,Skin,Saturday,Morning,17,4.6,2,0,0,,1
+11227,27.0,Female,Eye,Saturday,Morning,12,5.0,0,0,0,,1
+10596,52.0,Female,General,Thursday,Morning,15,3.1,6,2,0,10:24,0
+10632,41.0,Female,Heart,Wednesday,Afternoon,3,10.6,11,7,1,,1
+10178,68.0,Male,General,Wednesday,Morning,49,7.7,3,2,1,11:18,0
+10276,31.0,Female,General,Wednesday,Morning,0,12.8,3,1,1,09:35,0
+10887,52.0,Female,General,Tuesday,Morning,7,3.4,5,0,1,11:07,0
+10413,26.0,Male,Dental,Friday,Morning,6,6.5,1,0,0,09:26,0
+10014,43.0,Male,General,Saturday,Evening,13,6.1,0,0,0,18:06,0
+10484,28.0,Male,Eye,Monday,Morning,52,30.4,7,0,1,,1
+11457,36.0,Female,Heart,Monday,Afternoon,14,2.6,2,0,0,13:56,0
+11446,41.0,Female,Eye,Wednesday,Afternoon,1,4.9,3,2,1,13:27,0
+10476,39.0,Female,Eye,Wednesday,Morning,3,5.2,5,1,0,,1
+11484,18.0,Female,General,Friday,Morning,14,11.2,2,0,1,09:16,0
+10539,67.0,Female,General,Wednesday,Evening,0,3.1,2,0,0,18:09,0
+10616,63.0,Female,Dental,Monday,Evening,2,5.6,6,1,1,17:38,0
+10964,56.0,Male,General,Saturday,Evening,0,1.8,3,0,1,19:05,0
+10118,24.0,Female,General,Friday,Afternoon,13,1.6,0,0,0,14:34,0
+10537,25.0,Female,Dental,Tuesday,Morning,22,1.8,4,1,0,10:08,0
+11119,22.0,Male,General,Monday,Morning,0,6.2,4,1,1,10:01,0
+11349,20.0,Male,Dental,Tuesday,Morning,4,12.5,5,2,1,09:40,0
+10642,42.0,Female,General,Tuesday,Afternoon,4,4.0,3,0,0,14:28,0
+10603,81.0,Female,Dental,Saturday,Morning,8,7.3,1,0,0,10:02,0
+11200,28.0,Male,Heart,Saturday,Morning,11,12.7,2,1,1,11:37,0
+11179,19.0,Female,Eye,Thursday,Morning,10,,4,0,0,11:15,0
+11452,37.0,Female,General,Saturday,Evening,10,7.7,5,1,1,17:01,0
+10164,37.0,Female,General,Thursday,Morning,8,8.2,4,2,1,09:09,0
+10112,39.0,Female,General,Monday,Morning,4,4.3,1,0,1,11:20,0
+10345,43.0,Female,Skin,Thursday,Morning,2,,1,0,1,10:53,0
+11180,38.0,Female,Eye,Thursday,Evening,1,5.0,4,0,1,17:14,0
+11067,43.0,Male,Dental,Saturday,Morning,11,17.5,2,0,1,,1
+10483,24.0,Female,General,Saturday,Afternoon,18,9.2,1,0,1,15:32,0
+11322,32.0,Male,General,Wednesday,Morning,24,1.6,2,0,0,11:12,0
+10952,44.0,Female,Heart,Friday,Morning,30,5.4,3,2,1,,1
+10131,33.0,Male,Dental,Monday,Morning,6,20.4,6,4,1,10:17,0
+11283,68.0,Male,Heart,Saturday,Morning,43,1.5,5,2,0,10:22,0
+11290,39.0,Female,General,Thursday,Afternoon,18,5.5,5,0,0,,1
+10339,14.0,Female,General,Friday,Evening,3,5.1,3,0,1,18:52,0
+10933,16.0,Female,Heart,Tuesday,Afternoon,12,,1,1,1,,1
+11340,45.0,Female,Eye,Friday,Evening,1,5.1,0,0,0,19:43,0
+10073,26.0,Male,General,Thursday,Afternoon,16,20.1,6,1,0,15:40,0
+10515,30.0,Male,,Tuesday,Morning,2,10.8,2,1,1,,1
+10949,23.0,Male,Dental,Monday,Morning,1,4.4,5,0,1,09:25,0
+10516,42.0,Female,Skin,Wednesday,Afternoon,5,6.9,3,0,0,14:18,0
+11212,12.0,Female,General,Saturday,Afternoon,8,8.1,2,0,0,14:21,0
+10379,77.0,Female,Skin,Tuesday,Afternoon,4,6.3,1,0,0,14:19,0
+10013,45.0,Female,Eye,Wednesday,Morning,15,8.8,1,0,0,11:35,0
+10448,20.0,Male,Dental,Saturday,Evening,20,2.8,6,3,1,,1
+10965,59.0,Female,Heart,Saturday,Morning,16,8.6,1,0,1,10:28,0
+10209,50.0,Male,General,Saturday,Morning,1,2.3,2,0,1,09:41,0
+10304,40.0,Male,General,Monday,Afternoon,4,2.1,3,0,0,15:15,0
+10577,27.0,Female,Skin,Monday,Morning,7,1.1,4,1,1,10:25,0
+10621,19.0,Female,General,Saturday,Morning,1,5.7,4,1,1,09:16,0
+10923,22.0,Female,Eye,Monday,Afternoon,5,2.4,2,0,0,13:19,0
+11398,28.0,Female,General,Saturday,Evening,14,11.0,4,0,1,18:27,0
+10566,35.0,Female,Heart,Saturday,Morning,4,4.5,2,0,1,09:41,0
+11370,28.0,Female,General,Wednesday,Morning,0,19.1,3,0,1,09:22,0
+10694,39.0,Female,Dental,Monday,Evening,14,5.9,4,1,0,18:22,0
+11101,32.0,Male,General,Tuesday,Evening,8,5.6,8,4,1,19:34,0
+11429,66.0,Male,Heart,Tuesday,Evening,4,21.0,2,0,1,17:25,0
+10645,32.0,Female,General,Thursday,Morning,4,4.5,3,1,1,,1
+10883,37.0,Female,Eye,Tuesday,Morning,14,10.7,4,3,0,09:34,0
+10341,51.0,Male,Skin,Wednesday,Evening,32,5.1,2,0,0,,1
+11175,32.0,Female,Heart,Thursday,Afternoon,3,4.1,3,3,1,15:21,0
+10347,62.0,Male,General,Friday,Afternoon,3,1.4,2,0,1,14:34,0
+11427,26.0,Female,General,Monday,Morning,2,13.3,4,1,0,10:27,0
+11314,25.0,Female,General,Wednesday,Afternoon,29,1.6,5,2,0,14:38,0
+10305,45.0,Female,Dental,Thursday,Morning,2,9.5,5,0,1,10:38,0
+10037,38.0,Male,Skin,Monday,Evening,19,4.2,3,0,1,18:54,0
+10812,24.0,Female,Skin,Saturday,Morning,1,3.1,5,0,1,11:23,0
+10043,28.0,Female,Eye,Friday,Morning,16,13.1,3,2,1,,1
+10930,48.0,Female,General,Thursday,Evening,32,11.5,1,0,0,,1
+10395,36.0,Female,Dental,Wednesday,Morning,2,8.1,3,0,0,,1
+10879,26.0,Female,Eye,Thursday,Morning,2,10.0,4,0,1,10:18,0
+11098,21.0,Female,General,Thursday,Morning,4,3.4,3,1,0,11:20,0
+11213,70.0,Female,Skin,Monday,Morning,18,3.7,4,0,1,10:35,0
+10734,37.0,Male,General,Wednesday,Morning,4,1.6,5,0,1,10:14,0
+10460,37.0,Female,Skin,Saturday,Morning,26,15.9,4,0,1,,1
+10708,49.0,Male,Eye,Tuesday,Morning,17,6.7,2,0,0,11:31,0
+10424,30.0,Male,General,Friday,Afternoon,34,5.6,3,3,0,,1
+11485,41.0,Male,General,Friday,Morning,14,5.9,2,1,0,,1
+11300,49.0,Male,Skin,Thursday,Afternoon,4,7.7,1,0,0,15:26,0
+10880,26.0,Male,Skin,Saturday,Morning,0,6.9,3,1,1,10:43,0
+10295,31.0,Male,General,Wednesday,Morning,12,24.4,4,2,0,,1
+10586,29.0,Male,General,Tuesday,Evening,2,5.4,2,1,1,17:24,0
+10027,28.0,Male,General,Thursday,Afternoon,1,9.9,0,0,1,13:39,0
+10681,46.0,Female,Dental,Monday,Evening,4,4.5,2,0,1,17:32,0
+11047,34.0,Female,General,Monday,Afternoon,0,9.9,1,0,1,15:50,0
+11192,31.0,Female,Skin,Wednesday,Afternoon,20,12.7,4,0,1,,1
+10136,36.0,Male,Eye,Thursday,Evening,3,5.3,4,3,1,17:44,0
+10511,18.0,Female,Heart,Thursday,Afternoon,20,5.8,3,1,0,,1
+10211,64.0,Male,General,Monday,Morning,9,4.6,0,0,1,09:33,0
+11328,90.0,Male,Skin,Tuesday,Morning,4,3.9,5,2,1,09:29,0
+10354,8.0,Male,Skin,Thursday,Morning,4,,2,2,1,09:24,0
+10944,66.0,Female,Dental,Tuesday,Morning,6,12.7,3,0,1,10:00,0
+11249,50.0,Female,Skin,Wednesday,Afternoon,14,4.7,4,2,0,13:01,0
+10853,39.0,Female,General,Wednesday,Evening,13,11.9,3,2,0,18:35,0
+10056,26.0,Female,Dental,Monday,Afternoon,1,6.2,2,0,1,,1
+10464,67.0,Female,General,Friday,Afternoon,3,2.5,7,4,1,13:36,0
+11422,40.0,Female,Dental,Thursday,Morning,11,13.2,5,0,0,10:36,0
+11443,43.0,Female,Skin,Monday,Evening,38,12.8,3,0,1,18:28,0
+10857,40.0,Female,Dental,Tuesday,Evening,8,3.5,7,0,1,17:14,0
+10217,51.0,Male,General,Thursday,Morning,9,8.8,6,6,0,11:42,0
+11079,23.0,Female,Eye,Wednesday,Morning,0,4.2,4,2,1,09:46,0
+10041,29.0,Male,Skin,Saturday,Morning,11,11.8,5,0,0,,1
+10885,20.0,Male,Dental,Saturday,Morning,10,8.6,2,0,0,09:54,0
+10397,77.0,Female,General,Thursday,Afternoon,2,4.1,2,0,0,14:48,0
+11454,16.0,Female,Eye,Wednesday,Morning,8,8.4,2,0,0,10:12,0
+11055,31.0,Female,Skin,Friday,Afternoon,30,24.3,5,0,1,13:00,0
+11241,50.0,Female,Dental,Thursday,Evening,4,0.8,3,0,1,19:56,0
+11385,53.0,Female,Dental,Wednesday,Afternoon,8,12.0,3,2,0,14:52,0
+10978,83.0,Male,Dental,Saturday,Afternoon,10,5.6,3,1,1,14:02,0
+11397,34.0,Female,,Thursday,Afternoon,3,23.3,0,0,1,14:05,0
+10179,52.0,Male,Eye,Saturday,Evening,3,2.2,5,0,0,18:02,0
+10177,47.0,Male,General,Tuesday,Morning,15,1.6,4,0,1,09:59,0
+10741,59.0,Female,General,Thursday,Afternoon,3,5.5,2,0,1,15:41,0
+10508,35.0,Female,General,Friday,Morning,5,,2,1,1,10:29,0
+10571,31.0,Male,Eye,Friday,Morning,10,4.0,3,0,0,11:58,0
+10921,37.0,Female,Eye,Monday,Evening,10,10.1,3,1,0,18:20,0
+11323,26.0,Female,General,Monday,Afternoon,26,6.4,5,0,1,14:07,0
+10301,29.0,Female,Skin,Saturday,Evening,5,14.8,3,0,1,19:11,0
+11424,58.0,Female,Dental,Wednesday,Afternoon,1,2.3,5,1,1,13:18,0
+10970,63.0,Female,General,Friday,Morning,5,7.5,2,1,0,,1
+10640,47.0,Male,Dental,Friday,Afternoon,8,8.8,2,1,0,13:34,0
+10564,30.0,Male,General,Thursday,Evening,1,4.6,2,0,0,18:52,0
+11253,46.0,Male,General,Thursday,Morning,17,2.7,4,1,1,11:38,0
+10079,27.0,Male,Dental,Tuesday,Morning,10,7.3,1,1,1,11:06,0
+10519,35.0,Female,Dental,Tuesday,Morning,9,4.0,5,3,0,11:58,0
+11482,45.0,Female,Dental,Saturday,Morning,5,10.5,3,1,1,10:20,0
+10727,67.0,Female,General,Tuesday,Evening,11,,3,0,1,17:09,0
+10229,33.0,Male,General,Saturday,Morning,1,4.7,3,0,0,11:05,0
+10819,35.0,Male,Eye,Friday,Evening,30,10.3,2,1,1,18:48,0
+11068,37.0,Male,General,Tuesday,Morning,19,5.9,1,0,0,09:14,0
+10051,30.0,Female,General,Monday,Afternoon,12,10.1,1,1,1,14:03,0
+10030,14.0,Male,General,Monday,Morning,7,4.4,5,1,0,11:40,0
+10634,35.0,Female,General,Friday,Morning,6,2.3,4,1,1,09:28,0
+10657,50.0,Male,General,Saturday,Morning,56,4.5,5,1,1,11:02,0
+10562,31.0,Male,General,Tuesday,Morning,16,5.7,3,1,1,11:06,0
+11336,38.0,Male,General,Thursday,Morning,0,2.3,5,0,0,10:47,0
+11222,37.0,Female,Skin,Friday,Evening,3,7.0,3,3,1,19:31,0
+11136,12.0,Female,General,Monday,Evening,4,7.8,3,2,0,17:04,0
+11134,44.0,Male,Heart,Friday,Morning,7,8.9,2,0,1,11:14,0
+10204,29.0,Male,Dental,Thursday,Morning,3,4.7,1,1,0,09:07,0
+10445,34.0,Male,Skin,Friday,Afternoon,1,6.7,4,1,1,14:02,0
+10372,46.0,Male,General,Wednesday,Morning,45,13.3,5,3,0,,1
+10033,30.0,Female,Dental,Monday,Morning,42,14.4,3,0,0,11:24,0
+11121,22.0,Male,Dental,Thursday,Afternoon,2,2.4,7,4,0,,1
+11205,41.0,Male,General,Friday,Morning,3,2.8,5,2,0,,1
+10966,18.0,Male,Eye,Monday,Afternoon,8,14.9,4,0,1,13:06,0
+11062,39.0,Female,Skin,Saturday,Morning,29,2.6,4,1,1,09:03,0
+10894,67.0,Male,Skin,Friday,Afternoon,11,6.7,4,1,1,14:01,0
+10669,14.0,Male,Dental,Monday,Afternoon,29,9.1,6,1,0,15:10,0
+11204,22.0,Male,Skin,Friday,Afternoon,21,4.3,2,0,0,14:38,0
+11228,46.0,Female,Skin,Saturday,Morning,0,2.4,2,1,0,11:59,0
+10959,45.0,Female,Dental,Friday,Morning,4,9.7,5,4,1,,1
+10335,61.0,Male,Eye,Saturday,Afternoon,12,5.0,2,0,1,14:00,0
+10383,76.0,Male,Skin,Thursday,Morning,2,10.4,2,0,1,10:58,0
+11085,47.0,Female,Dental,Thursday,Evening,7,4.2,6,1,1,19:51,0
+11142,61.0,Male,Dental,Friday,Afternoon,15,9.7,5,3,1,,1
+10373,40.0,Female,Dental,Tuesday,Morning,28,5.3,4,0,0,,1
+10152,13.0,Male,General,Wednesday,Afternoon,10,1.9,2,0,1,15:08,0
+10960,5.0,Male,Skin,Thursday,Evening,13,3.4,3,0,0,19:39,0
+10779,29.0,Male,Eye,Wednesday,Evening,15,4.7,5,4,1,18:54,0
+11210,24.0,Male,Dental,Tuesday,Morning,9,4.2,2,1,1,09:33,0
+10004,35.0,Female,,Saturday,Morning,7,10.1,4,2,0,10:14,0
+11445,59.0,Male,Eye,Monday,Evening,8,4.6,2,0,1,19:09,0
+10703,79.0,Female,General,Saturday,Evening,18,,3,1,1,18:00,0
+10643,36.0,Female,General,Tuesday,Afternoon,22,9.4,8,4,1,13:40,0
+10430,25.0,Male,General,Friday,Evening,3,3.4,0,0,0,18:15,0
+11185,59.0,Female,Heart,Monday,Morning,3,4.1,1,0,0,10:39,0
+11345,25.0,Male,General,Monday,Morning,16,1.2,0,0,0,09:35,0
+11294,55.0,Female,Dental,Monday,Evening,1,10.1,3,1,0,17:31,0
+10446,39.0,Female,Dental,Thursday,Morning,5,7.8,5,2,1,09:56,0
+10855,8.0,Male,General,Thursday,Afternoon,1,7.5,5,5,1,,1
+11447,38.0,Male,Eye,Thursday,Morning,9,17.8,3,1,1,09:49,0
+10042,18.0,Male,General,Monday,Morning,60,9.6,2,0,0,,1
+10834,34.0,Female,General,Friday,Morning,10,8.3,3,1,0,11:09,0
+10223,25.0,Male,General,Tuesday,Morning,2,6.0,5,1,0,10:53,0
+10841,55.0,Female,Dental,Monday,Morning,2,,2,0,1,10:14,0
+11392,28.0,Female,Skin,Tuesday,Morning,33,13.4,3,3,0,,1
+10053,21.0,Female,General,Friday,Afternoon,4,15.8,3,1,0,14:08,0
+10502,77.0,Male,Dental,Friday,Morning,21,14.3,3,0,1,10:30,0
+10114,90.0,Female,General,Monday,Evening,4,21.5,3,1,1,18:46,0
+10049,43.0,Male,Skin,Saturday,Morning,17,4.1,3,1,1,09:33,0
+10290,16.0,Female,General,Monday,Morning,5,1.9,1,0,0,11:51,0
+10077,34.0,Female,General,Thursday,Afternoon,7,5.9,5,0,1,,1
+10207,17.0,Male,Skin,Friday,Evening,10,5.3,6,1,0,17:56,0
+10378,37.0,Female,General,Wednesday,Morning,8,10.8,6,4,1,10:40,0
+10124,87.0,Male,Dental,Tuesday,Afternoon,5,5.0,3,0,0,13:06,0
+10974,37.0,Male,Skin,Saturday,Evening,1,13.0,6,1,1,17:30,0
+11199,22.0,Female,Skin,Friday,Afternoon,3,4.0,3,1,1,15:05,0
+11307,32.0,Female,Skin,Wednesday,Morning,40,2.2,3,0,0,,1
+10387,50.0,Male,General,Friday,Morning,6,10.2,3,2,0,11:50,0
+10226,30.0,Female,Skin,Friday,Evening,0,4.1,2,1,0,17:29,0
+11151,27.0,Male,General,Monday,Morning,4,2.4,4,1,1,09:18,0
+10633,26.0,Female,Dental,Thursday,Afternoon,0,,4,2,0,14:42,0
+10776,23.0,Female,General,Tuesday,Afternoon,2,5.0,2,1,0,15:23,0
+10890,37.0,Male,General,Thursday,Afternoon,16,6.4,3,1,1,13:14,0
+10900,35.0,Female,Skin,Friday,Morning,41,4.1,3,1,0,,1
+10833,90.0,Female,General,Friday,Morning,2,15.4,2,2,1,11:53,0
+10684,27.0,Male,General,Friday,Afternoon,2,5.4,5,2,1,14:09,0
+11368,18.0,Male,General,Thursday,Evening,1,8.8,2,0,0,17:18,0
+10618,45.0,Female,Dental,Saturday,Afternoon,19,13.7,1,0,0,14:43,0
+10686,54.0,Female,Eye,Saturday,Morning,45,5.0,10,0,1,10:24,0
+10870,16.0,Female,Dental,Wednesday,Evening,0,4.8,4,0,0,17:08,0
+10674,48.0,Male,General,Monday,Morning,14,9.6,3,1,0,10:28,0
+10750,39.0,Female,Skin,Saturday,Afternoon,10,7.3,4,1,1,15:07,0
+11003,89.0,Female,Skin,Saturday,Afternoon,4,12.7,3,0,1,14:38,0
+11382,41.0,Female,General,Wednesday,Afternoon,4,3.4,2,0,0,,1
+10409,33.0,Female,General,Wednesday,Afternoon,7,1.9,1,1,1,14:38,0
+10630,15.0,Female,Skin,Tuesday,Morning,10,5.4,4,0,0,09:02,0
+11298,47.0,Female,General,Tuesday,Morning,7,21.0,4,0,1,10:38,0
+10647,51.0,Male,Dental,Monday,Afternoon,18,13.4,0,0,0,13:13,0
+10140,24.0,Male,Dental,Tuesday,Afternoon,1,4.9,3,1,1,14:21,0
+11117,45.0,Male,Eye,Tuesday,Morning,11,,0,0,1,11:49,0
+10914,51.0,Female,Dental,Saturday,Morning,11,7.2,3,0,1,10:33,0
+10166,50.0,Female,Dental,Friday,Afternoon,2,1.7,3,1,0,13:31,0
+11092,86.0,Female,General,Monday,Morning,8,3.2,2,1,0,10:22,0
+10813,36.0,Female,General,Friday,Evening,26,4.4,4,1,0,,1
+10215,26.0,Female,General,Wednesday,Afternoon,32,5.1,2,0,1,15:08,0
+10132,31.0,Female,Skin,Monday,Evening,13,24.9,6,1,1,17:19,0
+10315,28.0,Female,Dental,Saturday,Evening,0,3.4,4,0,1,18:55,0
+10139,70.0,Male,General,Tuesday,Morning,1,2.6,1,1,0,09:30,0
+11190,45.0,Female,Skin,Friday,Morning,26,3.2,5,1,1,11:04,0
+10417,19.0,Female,Heart,Thursday,Morning,18,,1,0,0,09:06,0
+11030,90.0,Female,General,Saturday,Afternoon,28,8.8,4,0,1,14:00,0
+10039,47.0,Male,Heart,Thursday,Afternoon,13,,2,0,0,14:58,0
+10054,52.0,Male,Dental,Monday,Morning,30,5.4,2,0,1,09:35,0
+10707,28.0,Male,Heart,Tuesday,Morning,3,10.9,9,1,1,,1
+10137,24.0,Male,,Tuesday,Afternoon,3,13.1,2,1,0,14:39,0
+11373,65.0,Male,General,Tuesday,Morning,25,9.7,3,0,1,10:17,0
+10794,25.0,Female,Dental,Tuesday,Morning,4,9.2,6,3,1,,1
+10036,22.0,Female,Dental,Monday,Evening,1,5.0,3,0,0,17:47,0
+10026,16.0,Male,Eye,Thursday,Evening,16,10.1,5,2,1,17:55,0
+10658,7.0,Female,Dental,Tuesday,Evening,6,15.0,7,0,1,18:16,0
+10450,7.0,Male,Skin,Wednesday,Morning,19,20.3,1,1,0,11:50,0
+10579,29.0,Male,General,Wednesday,Morning,11,3.5,3,1,0,10:51,0
+10303,27.0,Male,General,Tuesday,Morning,31,6.6,2,0,0,09:55,0
+11411,27.0,Female,Heart,Tuesday,Morning,9,2.5,3,1,1,11:47,0
+11464,39.0,Male,General,Thursday,Afternoon,1,4.5,3,0,0,15:33,0
+11156,63.0,Male,General,Friday,Morning,26,16.5,1,0,1,09:44,0
+11053,40.0,Male,Dental,Friday,Morning,17,5.7,4,3,0,,1
+11183,30.0,Male,General,Saturday,Morning,3,6.7,3,2,1,10:43,0
+10778,24.0,Male,General,Wednesday,Evening,7,4.6,3,1,1,,1
+11337,31.0,Male,Eye,Friday,Afternoon,11,18.9,3,0,1,15:50,0
+10245,37.0,Male,Dental,Monday,Afternoon,29,7.1,2,0,0,15:35,0
+10104,22.0,Female,General,Friday,Afternoon,1,3.4,7,1,1,14:17,0
+10277,39.0,Female,Eye,Tuesday,Afternoon,5,7.8,2,0,0,14:08,0
+10394,20.0,Male,General,Saturday,Morning,2,5.1,1,0,1,10:13,0
+10111,32.0,Male,Skin,Wednesday,Morning,36,4.3,7,4,1,10:20,0
+10589,77.0,Female,Dental,Monday,Morning,11,4.3,0,0,0,11:21,0
+10160,52.0,Male,Skin,Thursday,Evening,5,7.1,3,1,0,,1
+10971,71.0,Female,Eye,Saturday,Morning,4,5.4,4,3,0,09:30,0
+10748,23.0,Female,General,Tuesday,Morning,2,28.0,1,0,1,09:27,0
+11182,70.0,Female,General,Thursday,Morning,8,3.6,0,0,1,11:34,0
+11139,38.0,Female,,Thursday,Evening,10,4.3,1,0,1,19:48,0
+10661,51.0,Male,Dental,Wednesday,Morning,25,8.6,2,0,1,11:08,0
+11268,59.0,Male,,Monday,Afternoon,7,,3,0,0,14:01,0
+10340,27.0,Male,Eye,Tuesday,Afternoon,20,8.7,4,2,0,,1
+10330,38.0,Female,General,Wednesday,Morning,3,9.4,1,0,1,09:25,0
+10134,44.0,Female,Dental,Tuesday,Afternoon,23,12.5,2,2,0,,1
+10638,33.0,Female,General,Thursday,Morning,27,8.2,1,0,1,11:40,0
+10168,27.0,Female,Heart,Tuesday,Evening,1,5.7,4,0,0,19:27,0
+11386,25.0,Female,Skin,Friday,Morning,11,3.3,2,0,1,10:19,0
+10928,48.0,Female,Skin,Monday,Afternoon,9,4.8,4,4,1,,1
+10861,38.0,Female,Heart,Tuesday,Afternoon,0,13.3,3,0,1,13:01,0
+11021,50.0,Female,Skin,Wednesday,Afternoon,12,3.9,4,0,0,15:51,0
+11471,6.0,Female,Heart,Saturday,Morning,13,13.6,3,0,1,11:52,0
+10025,41.0,Female,Skin,Friday,Evening,15,18.8,2,0,1,18:07,0
+10807,29.0,Female,General,Saturday,Morning,2,3.8,1,0,1,10:24,0
+11402,31.0,Female,General,Tuesday,Morning,6,16.2,2,1,1,09:42,0
+10444,35.0,Male,Skin,Thursday,Evening,23,10.2,6,0,0,,1
+10151,41.0,Female,Dental,Monday,Morning,12,9.4,4,2,1,,1
+11299,88.0,Male,Skin,Monday,Evening,4,9.4,6,1,0,17:00,0
+10095,75.0,Male,Dental,Thursday,Evening,11,3.4,2,0,1,17:10,0
+11468,30.0,Female,Dental,Tuesday,Afternoon,32,4.1,3,0,1,,1
+10218,16.0,Female,Heart,Wednesday,Morning,33,3.7,4,0,1,10:11,0
+10382,21.0,Female,Eye,Saturday,Evening,2,1.9,2,0,0,18:06,0
+11048,26.0,Male,Skin,Saturday,Morning,10,5.1,8,3,0,,1
+10781,51.0,Male,General,Tuesday,Afternoon,4,6.7,4,1,1,15:18,0
+10901,30.0,Female,General,Tuesday,Morning,9,2.2,6,1,0,11:53,0
+11425,50.0,Female,Heart,Friday,Afternoon,11,4.1,3,0,1,14:52,0
+10865,80.0,Female,Heart,Thursday,Evening,9,6.2,4,0,1,17:41,0
+10293,64.0,Male,Dental,Thursday,Afternoon,2,21.9,4,2,0,15:52,0
+10713,23.0,Male,Dental,Monday,Evening,2,2.3,5,1,1,18:48,0
+10101,37.0,Male,Dental,Thursday,Afternoon,1,14.3,3,0,0,14:15,0
+11050,38.0,Female,Skin,Saturday,Afternoon,23,6.5,4,1,1,,1
+10784,19.0,Male,Skin,Friday,Afternoon,11,4.2,1,0,0,13:39,0
+11196,59.0,Female,General,Saturday,Afternoon,9,6.0,1,0,1,,1
+10490,54.0,Female,General,Wednesday,Afternoon,9,10.8,2,0,1,13:24,0
+10701,250.0,Female,Dental,Thursday,Afternoon,5,4.7,3,0,0,14:13,0
+11146,55.0,Female,Skin,Monday,Evening,4,17.2,3,1,1,17:14,0
+10751,35.0,Female,General,Tuesday,Morning,2,3.1,2,1,0,10:31,0
+10963,16.0,Male,General,Monday,Morning,34,6.3,2,2,0,,1
+11013,44.0,Male,Heart,Tuesday,Evening,13,16.2,6,2,0,17:41,0
+10243,36.0,Female,Dental,Monday,Evening,17,2.6,2,0,1,18:40,0
+10169,48.0,Female,General,Friday,Morning,34,5.3,7,0,1,11:38,0
+10074,57.0,Female,Skin,Thursday,Morning,8,4.2,2,1,1,11:58,0
+10560,52.0,Male,Dental,Wednesday,Evening,4,11.2,0,0,1,,1
+11309,52.0,Female,General,Thursday,Afternoon,15,1.8,4,0,0,14:46,0
+11483,39.0,Male,Dental,Tuesday,Afternoon,0,14.6,4,2,1,14:40,0
+11260,38.0,Female,General,Friday,Afternoon,23,4.2,3,1,0,15:48,0
+10119,10.0,Female,Eye,Tuesday,Afternoon,1,11.4,2,2,0,14:59,0
+10521,27.0,Male,Heart,Thursday,Morning,10,37.8,3,2,0,,1
+10714,56.0,Female,Skin,Wednesday,Evening,6,10.9,2,0,1,17:42,0
+10993,45.0,Female,General,Monday,Evening,15,7.4,3,1,1,17:52,0
+10006,37.0,Female,Dental,Wednesday,Evening,5,,2,0,1,17:24,0
+10255,65.0,Female,Dental,Tuesday,Afternoon,4,7.1,5,0,1,13:28,0
+11094,13.0,Female,Eye,Friday,Evening,5,10.5,5,0,1,18:26,0
+11039,30.0,Female,Eye,Tuesday,Afternoon,6,6.1,4,0,0,15:36,0
+10384,22.0,Male,Eye,Saturday,Evening,3,11.1,2,0,0,19:40,0
+11103,37.0,Female,General,Friday,Evening,2,2.7,2,0,0,17:47,0
+10517,43.0,Male,General,Friday,Morning,5,4.4,5,1,0,,1
+10055,44.0,Female,Dental,Monday,Afternoon,17,5.7,3,2,1,,1
+10468,33.0,Female,Eye,Thursday,Morning,4,10.4,3,0,0,10:43,0
+10267,67.0,Male,Skin,Thursday,Evening,14,6.4,0,0,1,19:24,0
+11034,16.0,Male,Dental,Friday,Morning,4,7.2,1,1,1,11:57,0
+10584,68.0,Female,Dental,Wednesday,Morning,6,2.6,4,0,0,09:00,0
+10767,33.0,Female,Eye,Thursday,Morning,3,3.7,1,0,1,10:35,0
+10538,20.0,Female,General,Thursday,Morning,35,10.8,1,0,1,11:03,0
+11430,40.0,Female,Heart,Wednesday,Morning,11,6.6,1,1,0,09:35,0
+10060,20.0,Female,Eye,Thursday,Morning,19,7.6,2,0,0,09:10,0
+11168,40.0,Female,Eye,Monday,Evening,11,22.3,6,0,0,,1
+10167,34.0,Female,General,Friday,Evening,15,1.7,1,0,1,,1
+11255,61.0,Male,General,Friday,Morning,2,18.0,2,1,1,09:47,0
+10816,71.0,Female,Eye,Thursday,Evening,7,1.8,1,1,0,17:57,0
+10332,73.0,Male,Dental,Wednesday,Afternoon,8,3.5,3,0,0,15:53,0
+10248,23.0,Male,Skin,Tuesday,Morning,5,10.8,4,0,0,11:54,0
+10374,51.0,Female,Skin,Friday,Morning,2,6.8,4,0,0,09:22,0
+11194,49.0,Female,,Tuesday,Evening,22,7.2,5,1,0,,1
+10500,30.0,Female,General,Monday,Afternoon,5,,4,0,0,14:03,0
+11197,11.0,Male,General,Tuesday,Evening,11,9.9,4,0,1,,1
+11171,57.0,Female,General,Tuesday,Evening,16,3.2,2,1,1,17:17,0
+10637,28.0,Male,General,Wednesday,Morning,16,2.2,8,2,0,10:18,0
+10617,51.0,Male,Skin,Tuesday,Evening,2,5.8,6,1,0,18:21,0
+11359,49.0,Male,Skin,Friday,Afternoon,10,21.9,3,0,1,13:37,0
+11165,9.0,Female,Heart,Monday,Evening,5,1.8,3,1,1,17:22,0
+10567,31.0,Female,General,Wednesday,Morning,12,8.3,2,0,0,09:07,0
+10235,14.0,Female,Eye,Saturday,Afternoon,33,1.6,3,1,0,,1
+10627,27.0,Female,Skin,Friday,Evening,22,,1,0,1,18:38,0
+10431,30.0,Female,Skin,Wednesday,Afternoon,3,2.5,2,0,1,15:27,0
+11011,38.0,Female,General,Friday,Evening,9,20.9,4,0,0,17:56,0
+11354,19.0,Female,Eye,Thursday,Evening,2,9.3,4,2,1,17:08,0
+10192,11.0,Male,Dental,Saturday,Afternoon,4,5.0,1,0,1,14:44,0
+11178,35.0,Male,Skin,Friday,Evening,1,4.3,4,1,0,19:53,0
+10436,21.0,Male,Skin,Tuesday,Afternoon,13,1.3,4,0,1,13:01,0
+10837,41.0,Female,Skin,Saturday,Evening,7,8.4,4,1,0,,1
+11245,37.0,Male,General,Monday,Afternoon,2,2.4,0,0,0,14:31,0
+11017,7.0,Female,Skin,Saturday,Evening,3,,1,0,0,17:18,0
+10185,20.0,Male,Eye,Thursday,Evening,0,2.1,4,0,1,17:05,0
+10688,42.0,Female,General,Tuesday,Afternoon,32,3.0,4,2,1,13:03,0
+10639,48.0,Male,General,Wednesday,Morning,4,,4,0,0,09:53,0
+10570,10.0,Female,Dental,Wednesday,Morning,1,11.1,4,1,1,,1
+10934,20.0,Female,General,Tuesday,Afternoon,7,4.1,4,1,0,15:24,0
+11170,90.0,Male,Eye,Saturday,Evening,7,4.6,6,2,1,17:28,0
+10534,38.0,Male,Skin,Wednesday,Afternoon,12,3.2,4,1,1,15:17,0
+11286,21.0,Male,Eye,Tuesday,Evening,17,20.5,9,3,0,17:16,0
+11224,52.0,Female,Eye,Monday,Afternoon,5,12.5,5,4,1,13:34,0
+10743,33.0,Male,Heart,Thursday,Morning,7,6.0,3,1,0,10:01,0
+10197,45.0,Female,Dental,Saturday,Morning,2,6.4,1,0,0,10:59,0
+11265,79.0,Male,Dental,Friday,Evening,14,5.6,2,0,0,18:29,0
+10496,44.0,Female,General,Saturday,Morning,3,3.5,4,3,1,,1
+10592,21.0,Female,General,Wednesday,Morning,3,8.3,7,0,0,11:34,0
+10937,49.0,Male,General,Tuesday,Evening,3,10.7,5,2,1,19:30,0
+11042,35.0,Female,Dental,Wednesday,Evening,4,21.9,1,1,0,17:02,0
+10980,25.0,Male,Skin,Monday,Morning,36,,5,1,0,,1
+10381,36.0,Male,Dental,Tuesday,Evening,5,2.0,2,2,0,19:06,0
+10028,31.0,Male,Dental,Wednesday,Evening,12,29.3,0,0,0,,1
+10396,35.0,Male,Skin,Monday,Afternoon,8,6.0,0,0,1,14:46,0
+10321,29.0,Female,Eye,Thursday,Morning,35,4.6,2,1,1,,1
+10148,31.0,Male,General,Tuesday,Morning,15,5.2,1,0,0,,1
+10798,16.0,Female,General,Friday,Afternoon,2,2.8,3,0,0,13:46,0
+10624,46.0,Male,Dental,Tuesday,Morning,1,3.6,3,0,1,09:06,0
+10239,42.0,Female,General,Thursday,Morning,15,6.6,1,0,0,10:00,0
+11010,35.0,Female,Eye,Thursday,Morning,41,3.0,4,0,0,,1
+10911,28.0,Female,Skin,Wednesday,Evening,1,5.4,2,1,1,18:53,0
+10896,21.0,Female,General,Monday,Afternoon,9,,2,1,1,15:53,0
+11325,21.0,Male,Eye,Tuesday,Evening,19,5.1,2,0,1,,1
+10107,45.0,Male,General,Friday,Evening,7,6.2,2,1,1,19:29,0
+10351,41.0,Female,General,Wednesday,Evening,1,3.8,2,0,0,18:27,0
+10651,28.0,Male,Dental,Wednesday,Evening,0,3.6,1,0,1,,1
+10390,18.0,Female,Heart,Wednesday,Evening,12,6.9,5,1,1,17:11,0
+11005,40.0,Male,,Friday,Evening,27,2.2,4,1,0,,1
+11118,17.0,Female,Dental,Monday,Afternoon,22,4.8,3,1,1,14:01,0
+10555,62.0,Female,General,Saturday,Evening,26,5.6,5,0,1,18:28,0
+11428,55.0,Male,Skin,Thursday,Evening,2,15.0,3,0,1,18:57,0
+10171,18.0,Female,Heart,Friday,Morning,22,6.1,2,0,1,10:48,0
+11243,39.0,Female,Skin,Tuesday,Afternoon,2,1.6,3,1,0,14:51,0
+10307,25.0,Male,Dental,Wednesday,Morning,11,8.4,5,1,1,09:36,0
+10416,28.0,Male,Heart,Tuesday,Evening,0,8.6,4,0,0,19:57,0
+11474,62.0,Male,General,Wednesday,Evening,21,,1,1,0,17:50,0
+11286,21.0,Male,Eye,Tuesday,Evening,17,20.5,9,3,0,17:16,0
+10429,90.0,Male,Skin,Tuesday,Afternoon,33,6.1,1,1,0,13:46,0
+10187,23.0,Male,General,Thursday,Afternoon,3,6.6,3,1,1,13:17,0
+11006,59.0,Female,Eye,Thursday,Afternoon,7,5.1,3,2,0,14:18,0
+10909,11.0,Female,Heart,Friday,Morning,22,16.5,5,0,0,11:20,0
+10270,28.0,Female,Skin,Wednesday,Morning,4,5.5,2,0,1,09:24,0
+10868,36.0,Male,Dental,Wednesday,Afternoon,9,9.1,4,0,0,15:57,0
+10631,69.0,Male,Eye,Friday,Morning,4,24.5,0,0,0,10:12,0
+10951,26.0,Male,General,Saturday,Afternoon,20,8.7,2,1,0,14:50,0
+10163,51.0,Male,Eye,Friday,Evening,4,9.1,5,1,1,17:35,0
+10414,29.0,Male,General,Wednesday,Morning,25,14.5,3,1,1,10:07,0
+11334,25.0,Male,Eye,Friday,Morning,1,1.0,1,0,1,10:13,0
+10096,29.0,Female,General,Wednesday,Morning,40,1.4,0,0,0,,1
+10099,35.0,Female,Dental,Tuesday,Afternoon,31,1.8,3,0,1,,1
+11031,36.0,Female,Dental,Monday,Morning,2,23.3,5,0,0,11:50,0
+10877,41.0,Female,General,Tuesday,Morning,8,5.0,2,0,1,09:23,0
+10818,23.0,Male,Skin,Saturday,Afternoon,3,3.5,6,0,0,13:42,0
+10823,45.0,Male,General,Monday,Afternoon,17,11.8,6,0,0,13:17,0
+10208,8.0,Male,Dental,Wednesday,Evening,6,4.5,5,3,1,19:30,0
+10975,9.0,Female,Dental,Wednesday,Afternoon,45,2.7,1,0,1,13:02,0
+10687,53.0,Female,Dental,Monday,Afternoon,12,13.3,3,1,1,13:01,0
+10873,37.0,Female,Eye,Friday,Afternoon,3,1.7,6,2,1,14:45,0
+10246,34.0,Female,Dental,Friday,Morning,7,9.7,7,1,1,09:28,0
+10230,81.0,Female,Heart,Wednesday,Morning,4,1.9,2,0,0,09:25,0
+10907,11.0,Male,Skin,Saturday,Morning,6,1.4,1,0,0,11:12,0
+10009,53.0,Male,General,Monday,Afternoon,0,6.0,3,1,1,13:36,0
+10897,61.0,Female,Skin,Friday,Afternoon,4,2.9,1,0,1,15:39,0
+11407,11.0,Male,Dental,Wednesday,Morning,8,37.7,5,1,1,10:19,0
+11391,90.0,Female,Dental,Saturday,Morning,9,,3,1,1,09:50,0
+11436,18.0,Male,Eye,Wednesday,Morning,2,50.4,2,0,0,,1
+10866,37.0,Male,Skin,Wednesday,Evening,3,2.7,2,0,1,17:04,0
+11292,21.0,Male,Eye,Monday,Morning,1,3.2,3,1,1,10:32,0
+10792,42.0,Female,Heart,Friday,Evening,17,1.2,7,3,0,,1
+11023,41.0,Female,Dental,Tuesday,Morning,19,1.9,4,0,0,11:48,0
+10190,52.0,Female,Dental,Monday,Afternoon,2,9.2,5,0,1,15:30,0
+10261,51.0,Male,Dental,Friday,Evening,0,16.5,1,0,0,18:38,0
+10145,19.0,Female,General,Tuesday,Morning,26,13.8,1,0,1,,1
+10829,46.0,Female,Heart,Wednesday,Morning,29,4.2,1,0,0,09:53,0
+10699,20.0,Female,General,Wednesday,Morning,23,2.6,1,0,1,11:25,0
+10920,43.0,Female,Dental,Tuesday,Morning,9,12.4,7,0,1,11:16,0
+11399,34.0,Female,Dental,Saturday,Afternoon,18,4.4,3,1,1,14:10,0
+10938,40.0,Female,Dental,Friday,Morning,2,1.2,3,0,1,11:57,0
+11036,30.0,Male,Dental,Thursday,Afternoon,5,11.8,1,0,0,15:21,0
+11366,29.0,Female,General,Thursday,Morning,14,2.1,1,0,1,09:38,0
+10891,74.0,Female,Heart,Saturday,Afternoon,39,7.5,2,0,1,14:58,0
+10595,43.0,Male,Dental,Monday,Afternoon,11,6.1,1,0,1,13:31,0
+10532,16.0,Male,Dental,Tuesday,Afternoon,5,5.6,3,1,1,15:03,0
+10895,37.0,Female,General,Monday,Morning,1,15.6,3,1,0,10:52,0
+11472,66.0,Female,Eye,Monday,Morning,3,21.9,1,1,1,11:17,0
+11152,28.0,Female,General,Wednesday,Evening,1,8.5,2,0,1,17:10,0
+10058,40.0,Female,Heart,Thursday,Afternoon,9,3.6,2,1,1,15:52,0
+11058,43.0,Male,General,Wednesday,Morning,23,4.1,5,1,0,11:07,0
+11262,46.0,Female,General,Wednesday,Afternoon,6,3.8,3,0,1,14:10,0
+10283,18.0,Male,General,Saturday,Afternoon,9,5.1,2,1,1,13:29,0
+10935,56.0,Female,General,Wednesday,Morning,7,12.3,2,0,1,11:02,0
+10363,32.0,Female,General,Thursday,Morning,1,15.8,5,0,1,11:02,0
+10244,39.0,Female,Skin,Friday,Morning,59,3.5,1,0,0,10:33,0
+10093,39.0,Female,Eye,Thursday,Afternoon,1,,2,0,0,15:21,0
+11235,28.0,Female,Skin,Monday,Afternoon,1,6.7,2,0,1,14:52,0
+10338,34.0,Male,General,Friday,Afternoon,5,5.7,1,0,1,15:00,0
+11014,23.0,Male,Skin,Friday,Morning,8,7.2,6,1,0,10:37,0
+10948,46.0,Female,Dental,Thursday,Evening,11,2.1,4,1,1,,1
+11110,36.0,Female,Dental,Tuesday,Afternoon,29,,0,0,1,14:05,0
+10191,90.0,Female,Heart,Tuesday,Evening,6,6.0,5,1,1,19:19,0
+10040,44.0,Male,Skin,Monday,Morning,1,3.5,3,0,0,09:46,0
+10976,12.0,Male,General,Tuesday,Morning,4,7.1,3,1,1,,1
+10635,28.0,Female,Skin,Monday,Afternoon,14,9.0,5,0,1,13:27,0
+10765,32.0,Male,,Tuesday,Morning,6,5.3,6,1,1,09:59,0
+10724,5.0,Female,Dental,Monday,Evening,18,3.5,3,2,1,19:47,0
+11129,57.0,Female,Dental,Wednesday,Afternoon,2,4.0,3,1,1,15:48,0
+10064,25.0,Female,General,Wednesday,Morning,36,9.1,7,2,1,10:36,0
+10234,41.0,Female,Dental,Monday,Morning,9,6.7,3,0,0,11:03,0
+10677,27.0,Female,General,Monday,Evening,0,4.0,2,0,1,18:53,0
+10106,36.0,Male,General,Wednesday,Afternoon,14,2.6,5,0,1,13:14,0
+10754,19.0,Female,Heart,Wednesday,Afternoon,0,2.0,2,0,1,14:33,0
+10903,33.0,Female,Eye,Monday,Afternoon,1,3.0,1,0,0,,1
+10254,11.0,Female,Dental,Saturday,Evening,24,25.5,0,0,0,,1
+10423,24.0,Male,Skin,Wednesday,Morning,36,8.7,3,3,1,,1
+10775,31.0,Male,Eye,Monday,Afternoon,1,2.9,1,0,0,,1
+11233,33.0,Female,Dental,Thursday,Afternoon,1,7.7,1,0,1,14:48,0
+10859,9.0,Female,Eye,Thursday,Evening,4,20.3,2,1,1,17:37,0
+10925,15.0,Male,Dental,Tuesday,Morning,4,8.9,1,0,1,10:58,0
+10080,21.0,Female,General,Saturday,Morning,1,7.8,2,0,1,11:58,0
+10990,74.0,Female,General,Saturday,Afternoon,18,2.5,2,1,1,13:40,0
+11107,51.0,Male,Skin,Tuesday,Afternoon,10,30.7,3,0,1,15:27,0
+10498,42.0,Female,General,Saturday,Morning,5,1.9,1,0,1,11:18,0
+11451,18.0,Female,General,Tuesday,Afternoon,15,6.9,1,0,0,13:57,0
+10088,70.0,Male,Eye,Monday,Afternoon,2,9.5,2,0,0,13:44,0
+10065,29.0,Male,General,Wednesday,Afternoon,16,,3,3,1,13:54,0
+11295,42.0,Female,Dental,Thursday,Afternoon,14,7.3,4,2,1,14:46,0
+10606,28.0,Male,General,Wednesday,Morning,6,10.7,4,2,0,11:51,0
+10275,40.0,Female,General,Wednesday,Morning,7,7.2,4,0,1,,1
+11500,72.0,Male,Dental,Monday,Morning,7,3.3,2,0,1,09:50,0
+11352,38.0,Male,Skin,Tuesday,Afternoon,1,1.4,7,3,1,13:21,0
+11433,22.0,Female,Skin,Tuesday,Morning,17,8.2,4,1,1,,1
+10154,53.0,Female,Skin,Tuesday,Morning,1,5.6,2,1,1,11:43,0
+10614,9.0,Male,General,Saturday,Morning,31,4.4,5,3,0,,1
+10411,32.0,Female,Skin,Tuesday,Afternoon,11,3.7,4,2,0,14:42,0
+10831,43.0,Male,Dental,Wednesday,Afternoon,10,7.2,4,1,0,15:02,0
+10913,31.0,Female,General,Monday,Morning,5,3.7,1,0,1,09:10,0
+10518,9.0,Male,Skin,Saturday,Evening,11,6.5,2,0,1,17:27,0
+10045,48.0,Female,General,Thursday,Morning,16,1.8,3,0,1,10:31,0
+10391,75.0,Male,General,Friday,Afternoon,7,11.4,2,0,0,13:45,0
+10221,54.0,Female,Heart,Friday,Morning,1,5.3,1,0,1,11:41,0
+10141,40.0,Male,General,Tuesday,Afternoon,35,1.0,4,3,1,15:04,0
+10358,57.0,Female,General,Monday,Afternoon,3,11.8,2,1,0,15:51,0
+10723,34.0,Male,Eye,Saturday,Afternoon,15,6.7,3,0,0,13:18,0
+11158,65.0,Female,General,Tuesday,Morning,7,12.4,3,0,1,11:48,0
+10262,48.0,Male,Dental,Monday,Afternoon,5,2.9,2,0,0,,1
+11303,57.0,Female,Eye,Wednesday,Afternoon,21,6.8,4,0,1,15:57,0
+10899,56.0,Male,General,Tuesday,Afternoon,17,9.7,2,1,1,14:52,0
+11104,58.0,Female,Eye,Monday,Morning,18,1.4,3,0,0,09:40,0
+10196,23.0,Female,Heart,Thursday,Afternoon,15,3.3,1,0,1,15:10,0
+10116,16.0,Female,Eye,Wednesday,Evening,0,2.6,7,3,1,19:05,0
+11076,21.0,Male,Dental,Monday,Afternoon,13,3.0,5,1,0,14:52,0
+11074,90.0,Male,Skin,Monday,Morning,5,3.9,1,0,0,10:04,0
+10719,54.0,Male,Heart,Wednesday,Morning,3,3.7,4,4,0,10:53,0
+11461,81.0,Male,Eye,Monday,Morning,0,3.6,2,0,1,11:21,0
+11209,58.0,Male,General,Monday,Evening,0,5.1,1,0,1,17:28,0
+11481,10.0,Female,Dental,Monday,Afternoon,24,5.6,4,0,1,13:35,0
+10359,22.0,Male,General,Tuesday,Afternoon,34,11.5,0,0,1,14:31,0
+11061,37.0,Male,General,Saturday,Afternoon,5,4.4,1,0,0,14:46,0
+11020,29.0,Female,Skin,Thursday,Afternoon,3,7.6,4,2,1,13:48,0
+11001,43.0,Female,Heart,Thursday,Afternoon,0,5.4,2,1,0,14:28,0
+10936,38.0,Female,General,Saturday,Evening,1,3.7,4,2,0,17:21,0
+10755,19.0,Male,Dental,Friday,Evening,1,4.1,2,2,1,18:48,0
+10421,43.0,Male,General,Monday,Afternoon,2,1.7,5,0,0,15:45,0
+10150,31.0,Male,Heart,Tuesday,Morning,25,2.7,3,1,1,09:36,0
+10010,32.0,Male,Dental,Tuesday,Morning,8,3.5,2,1,1,,1
+11070,23.0,Female,General,Monday,Afternoon,9,8.8,2,0,1,13:09,0
+11120,35.0,Female,Skin,Wednesday,Morning,4,2.8,3,0,0,10:36,0
+11440,12.0,Female,General,Monday,Evening,1,4.2,4,1,1,19:52,0
+10535,33.0,Male,Eye,Monday,Morning,6,3.7,5,3,1,09:14,0
+10549,48.0,Male,Skin,Wednesday,Evening,1,1.4,2,1,0,18:58,0
+10299,18.0,Male,General,Thursday,Afternoon,12,10.3,1,1,1,14:02,0
+10977,22.0,Female,Heart,Monday,Afternoon,8,4.7,2,0,1,15:44,0
+11315,39.0,Male,Skin,Monday,Afternoon,11,29.7,3,1,1,,1
+11338,25.0,Male,General,Saturday,Afternoon,43,18.4,1,0,0,,1
+10123,13.0,Male,General,Tuesday,Evening,17,8.3,3,0,1,19:56,0
+11388,51.0,Male,Dental,Saturday,Evening,2,18.0,3,2,0,,1
+11160,31.0,Female,Eye,Wednesday,Morning,4,4.6,5,0,1,09:26,0
+11395,57.0,Female,Skin,Tuesday,Afternoon,14,6.2,4,0,1,15:36,0
+10710,45.0,Male,Eye,Saturday,Morning,6,3.7,3,0,1,10:25,0
+11375,13.0,Female,Skin,Wednesday,Afternoon,1,3.9,2,0,1,15:02,0
+10770,19.0,Female,,Friday,Evening,2,8.3,6,3,1,18:47,0
+10089,33.0,Female,General,Monday,Afternoon,17,10.9,3,1,1,14:01,0
+11442,27.0,Female,Dental,Thursday,Morning,1,26.4,1,0,1,11:35,0
+11033,26.0,Male,Heart,Wednesday,Afternoon,20,7.5,3,3,1,,1
+10098,48.0,Male,Heart,Tuesday,Afternoon,48,4.2,4,4,1,,1
+11486,36.0,Female,Dental,Thursday,Morning,26,3.4,4,1,0,09:00,0
+10349,51.0,Female,Dental,Monday,Afternoon,5,3.6,1,0,0,15:43,0
+10510,50.0,Female,Dental,Wednesday,Evening,3,3.0,1,0,0,18:28,0
+10212,24.0,Male,General,Friday,Afternoon,5,6.4,4,0,0,15:40,0
+10704,32.0,Female,Eye,Monday,Afternoon,10,10.8,2,0,1,14:51,0
+10747,41.0,Male,Dental,Saturday,Evening,24,3.9,2,2,0,,1
+11046,56.0,Female,Skin,Monday,Afternoon,9,2.5,2,1,1,14:10,0
+10940,18.0,Female,Skin,Monday,Evening,13,5.4,1,0,1,17:06,0
+11450,25.0,Female,Skin,Friday,Evening,28,,3,1,0,,1
+10076,14.0,Female,General,Tuesday,Afternoon,7,9.2,4,3,1,15:32,0
+11393,21.0,Female,Dental,Saturday,Morning,26,13.7,4,0,0,11:25,0
+10479,42.0,Male,General,Thursday,Evening,2,1.6,1,1,0,19:24,0
+10492,39.0,Male,General,Friday,Afternoon,38,29.2,2,0,0,14:45,0
+10842,24.0,Male,Skin,Saturday,Evening,21,5.6,6,3,1,,1
+11071,40.0,Female,General,Monday,Morning,10,6.6,2,0,1,09:47,0
+10365,30.0,Male,Skin,Tuesday,Evening,3,1.7,4,1,0,19:17,0
+10297,19.0,Female,Dental,Wednesday,Evening,2,9.0,2,0,1,19:16,0
+10050,29.0,Male,Dental,Wednesday,Morning,17,8.1,6,0,1,10:33,0
+10225,42.0,Female,General,Thursday,Evening,3,4.9,5,4,0,,1
+11244,34.0,Female,Eye,Wednesday,Morning,2,4.2,3,1,0,11:49,0
+11467,40.0,Male,Dental,Saturday,Afternoon,22,2.0,4,0,1,14:27,0
+10851,43.0,Female,Skin,Tuesday,Morning,25,,4,2,0,11:03,0
+10648,40.0,Male,General,Monday,Afternoon,0,5.0,2,0,1,15:42,0
+11226,51.0,Male,Dental,Wednesday,Evening,3,5.7,2,0,0,,1
+10563,37.0,Male,Dental,Saturday,Morning,15,,0,0,1,,1
+10623,23.0,Female,General,Thursday,Morning,19,9.7,3,0,0,09:24,0
+11039,30.0,Female,Eye,Tuesday,Afternoon,6,6.1,4,0,0,15:36,0
+11088,30.0,Female,Dental,Tuesday,Afternoon,24,9.1,4,0,1,,1
+10805,65.0,Male,Eye,Wednesday,Afternoon,4,6.1,2,0,0,13:07,0
+10605,20.0,Female,General,Thursday,Afternoon,23,6.4,5,1,0,14:23,0
+11270,32.0,Female,Skin,Friday,Afternoon,2,4.0,7,1,1,14:52,0
+10443,12.0,Female,Eye,Tuesday,Afternoon,32,31.5,3,0,1,,1
+11420,21.0,Female,General,Saturday,Afternoon,5,6.0,0,0,1,15:01,0
+11025,24.0,Female,Dental,Tuesday,Afternoon,4,10.8,2,1,0,13:05,0
+10540,32.0,Female,Skin,Wednesday,Afternoon,9,4.3,0,0,0,14:35,0
+10768,47.0,Male,Skin,Wednesday,Evening,14,8.8,4,1,1,,1
+10763,39.0,Female,Skin,Monday,Evening,6,10.5,1,0,1,17:53,0
+10869,35.0,Female,Skin,Tuesday,Afternoon,10,,3,2,0,15:55,0
+10690,55.0,Male,Eye,Thursday,Afternoon,55,14.5,5,5,1,,1
+10188,52.0,Female,Dental,Monday,Evening,2,9.0,1,0,1,18:12,0
+10407,42.0,Female,Skin,Monday,Morning,24,26.1,2,0,0,11:17,0
+11012,25.0,Female,General,Saturday,Morning,16,11.0,0,0,0,10:20,0
+11173,10.0,Female,Skin,Friday,Evening,6,13.3,1,0,1,,1
+10752,20.0,Female,Dental,Thursday,Evening,1,11.4,7,0,1,17:06,0
+11051,37.0,Male,Skin,Tuesday,Afternoon,3,8.2,3,1,1,15:29,0
+10462,46.0,Female,Skin,Monday,Evening,10,1.8,2,1,0,17:05,0
+10671,20.0,Female,Skin,Thursday,Morning,17,2.7,2,1,1,11:20,0
+10656,10.0,Female,General,Thursday,Afternoon,6,,3,0,1,,1
+10786,38.0,Female,General,Wednesday,Afternoon,3,10.1,4,2,1,13:05,0
+11084,63.0,Male,General,Monday,Morning,2,,5,1,1,09:53,0
+10715,36.0,Male,General,Thursday,Morning,13,4.3,2,0,1,10:53,0
+11351,55.0,Female,General,Wednesday,Morning,0,6.3,5,0,1,10:08,0
+10425,78.0,Female,Heart,Thursday,Afternoon,8,5.3,0,0,1,15:04,0
+10044,44.0,Male,General,Friday,Morning,3,2.7,4,2,1,09:42,0
+10662,43.0,Male,Dental,Thursday,Afternoon,1,4.9,8,1,1,13:02,0
+10636,37.0,Female,Dental,Saturday,Afternoon,6,5.8,6,2,0,14:00,0
+10529,21.0,Male,General,Tuesday,Evening,14,12.5,0,0,0,,1
+10988,51.0,Male,General,Monday,Evening,0,8.6,6,3,1,17:17,0
+10219,20.0,Female,Heart,Friday,Morning,34,10.2,6,0,1,,1
+10821,55.0,Male,General,Thursday,Morning,20,3.6,1,1,0,09:39,0
+11166,38.0,Female,General,Monday,Afternoon,2,6.4,3,0,1,14:16,0
+11458,46.0,Female,Eye,Friday,Morning,12,7.4,3,0,0,11:52,0
+10856,80.0,Female,General,Thursday,Afternoon,8,5.6,1,0,0,15:45,0
+10610,41.0,Female,General,Thursday,Afternoon,21,6.9,5,1,1,15:35,0
+10486,72.0,Male,Heart,Friday,Afternoon,30,5.4,4,3,0,15:16,0
+11150,90.0,Female,Skin,Friday,Afternoon,6,4.3,4,2,0,14:50,0
+11018,28.0,Female,Dental,Thursday,Afternoon,12,7.4,4,0,0,14:22,0
+11086,24.0,Female,General,Saturday,Morning,3,12.3,1,1,0,10:55,0
+10082,52.0,Male,Heart,Wednesday,Morning,8,3.7,6,2,0,09:43,0
+10325,15.0,Female,Dental,Saturday,Afternoon,1,12.6,2,1,0,,1
+11410,27.0,Female,Heart,Friday,Evening,5,6.1,0,0,0,18:49,0
+11081,42.0,Female,Skin,Friday,Morning,7,3.8,1,0,1,11:59,0
+10020,19.0,Male,Heart,Tuesday,Evening,15,2.5,6,0,1,19:40,0
+10455,44.0,Female,Skin,Saturday,Evening,2,5.2,2,0,0,17:22,0
+11111,25.0,Male,Dental,Monday,Evening,9,2.2,4,0,1,17:58,0
+10839,38.0,Male,Dental,Friday,Afternoon,7,7.5,1,0,0,14:24,0
+10759,35.0,Female,Eye,Friday,Morning,7,3.8,2,0,0,09:08,0
+11341,42.0,Female,Dental,Wednesday,Afternoon,8,3.0,3,0,1,13:27,0
+10035,18.0,Female,General,Tuesday,Morning,1,6.6,1,0,0,11:16,0
+10809,37.0,Female,General,Thursday,Morning,32,3.8,2,1,0,,1
+11163,59.0,Male,Skin,Monday,Evening,1,6.4,6,1,0,17:19,0
+10905,44.0,Female,Dental,Thursday,Evening,5,4.5,3,0,0,19:56,0
+10801,40.0,Male,Eye,Monday,Morning,12,6.6,4,0,0,11:26,0
+10097,19.0,Male,Skin,Wednesday,Afternoon,26,10.7,3,1,0,13:14,0
+11108,63.0,Male,Eye,Saturday,Morning,10,21.3,4,0,1,09:04,0
+10447,19.0,Male,General,Tuesday,Evening,15,1.8,4,1,0,,1
+10475,54.0,Female,Eye,Saturday,Afternoon,17,2.9,1,0,0,,1
+10367,9.0,Male,Skin,Thursday,Morning,11,9.8,3,0,1,09:29,0
+11463,54.0,Male,General,Tuesday,Afternoon,5,4.4,3,1,1,15:16,0
+10761,46.0,Male,General,Saturday,Morning,8,6.4,3,1,1,10:53,0
+10919,36.0,Male,General,Saturday,Morning,10,3.0,2,1,1,09:38,0
+11426,20.0,Female,Dental,Wednesday,Morning,10,6.8,1,0,0,09:20,0
+10760,38.0,Female,General,Friday,Morning,18,1.9,8,1,0,,1
+10393,36.0,Male,Eye,Monday,Afternoon,1,5.3,3,0,0,14:38,0
+11296,56.0,Male,General,Saturday,Afternoon,1,4.8,0,0,1,13:57,0
+10507,29.0,Male,General,Wednesday,Morning,4,2.7,3,0,0,11:48,0
+10435,11.0,Female,General,Friday,Evening,1,3.5,2,0,1,19:33,0
+10649,35.0,Male,Heart,Saturday,Morning,2,15.8,4,1,1,10:14,0
+10943,14.0,Female,General,Thursday,Morning,21,9.7,3,0,0,09:27,0
+11232,18.0,Female,Skin,Wednesday,Morning,3,2.7,1,0,0,10:53,0
+11344,32.0,Female,Skin,Saturday,Morning,1,3.7,3,0,1,10:05,0
+11496,17.0,Male,Eye,Tuesday,Evening,2,4.9,3,0,0,18:48,0
+10133,40.0,Female,Dental,Monday,Afternoon,11,8.7,4,0,1,13:19,0
+11075,24.0,Male,General,Saturday,Afternoon,11,3.1,2,0,1,13:47,0
+10973,23.0,Female,General,Tuesday,Afternoon,4,9.2,2,0,1,14:48,0
+11263,32.0,Female,Skin,Monday,Morning,12,16.0,2,0,0,09:23,0
+10451,23.0,Male,General,Wednesday,Afternoon,9,17.6,3,2,1,,1
+10032,49.0,Female,Heart,Saturday,Morning,4,4.8,5,1,1,11:46,0
+10122,22.0,Female,General,Monday,Afternoon,6,6.0,5,2,1,15:29,0
+11236,48.0,Male,,Saturday,Afternoon,4,3.7,7,0,1,14:53,0
+11376,60.0,Female,Eye,Tuesday,Evening,4,7.3,4,1,1,19:51,0
+11327,27.0,Female,Heart,Tuesday,Morning,7,13.4,2,1,1,11:27,0
+11113,37.0,Male,General,Thursday,Morning,3,2.6,1,1,0,11:01,0
+11350,29.0,Female,General,Friday,Morning,11,14.0,2,1,1,10:12,0
+11348,12.0,Female,General,Thursday,Afternoon,22,19.3,4,1,1,15:59,0
+10256,24.0,Female,Dental,Monday,Afternoon,14,3.9,3,0,0,15:43,0
+10893,39.0,Male,General,Friday,Morning,13,12.6,2,0,0,09:52,0
+10360,32.0,Female,Eye,Friday,Afternoon,15,10.6,4,2,1,15:54,0
+10052,22.0,Male,General,Friday,Morning,22,2.3,4,0,1,11:41,0
+10876,24.0,Female,General,Tuesday,Morning,36,3.9,3,0,1,,1
+10939,27.0,Male,General,Friday,Evening,4,4.1,3,0,1,18:43,0
+10773,52.0,Male,Skin,Monday,Morning,19,10.6,3,0,1,09:48,0
+11127,20.0,Female,Dental,Thursday,Morning,7,2.5,3,0,0,10:29,0
+11220,21.0,Female,Eye,Wednesday,Morning,1,2.1,1,1,0,09:26,0
+10680,34.0,Female,General,Thursday,Morning,0,4.2,3,0,1,09:54,0
+10806,39.0,Female,General,Tuesday,Evening,13,12.4,3,3,0,,1
+10125,20.0,Female,Eye,Thursday,Morning,10,17.5,0,0,1,09:47,0
+10405,56.0,Female,General,Tuesday,Morning,5,9.2,3,1,0,09:30,0
+10731,45.0,Male,Eye,Saturday,Afternoon,30,5.7,0,0,1,13:51,0
+11312,54.0,Female,Dental,Wednesday,Morning,7,8.5,7,1,1,10:33,0
+10832,50.0,Male,Dental,Wednesday,Morning,1,12.5,3,0,1,11:08,0
+11072,41.0,Female,Skin,Wednesday,Morning,7,10.2,6,1,1,10:55,0
+10726,42.0,Male,Skin,Monday,Morning,6,1.8,6,0,1,10:38,0
+10588,22.0,Female,General,Saturday,Morning,7,7.5,3,0,0,09:24,0
+10608,25.0,Male,Skin,Tuesday,Morning,19,7.3,5,1,0,09:00,0
+10434,42.0,Male,Dental,Friday,Morning,4,,4,0,1,09:07,0
+10675,32.0,Male,Dental,Tuesday,Morning,1,,6,4,1,09:04,0
+11288,44.0,Female,Eye,Thursday,Morning,1,13.3,2,0,1,11:09,0
+10361,35.0,Female,Dental,Monday,Morning,12,7.5,2,2,1,,1
+11100,32.0,Female,General,Monday,Evening,39,6.9,6,0,1,19:40,0
+10467,38.0,Female,General,Saturday,Afternoon,10,4.3,2,0,0,14:35,0
+10300,77.0,Male,Eye,Thursday,Afternoon,3,4.7,5,0,0,14:32,0
+10494,58.0,Male,Dental,Monday,Evening,25,3.0,4,2,0,19:13,0
+10528,27.0,Female,Skin,Thursday,Morning,11,7.0,6,0,1,11:00,0
+11193,15.0,Female,General,Wednesday,Afternoon,4,4.6,6,1,1,14:35,0
+</pre></div>
+<h3>data/new_appointments.csv</h3>
+<p>6 new patients to predict.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside data/new_appointments.csv</span><button type="button">Copy</button></div><pre data-file="data/new_appointments.csv">appointment_id,age,gender,department,appointment_day,time_slot,days_until_appointment,distance_km,previous_appointments,previous_no_shows,sms_reminder
+20001,24,Male,Dental,Monday,Evening,30,18.0,5,3,0
+20002,61,Female,Heart,Tuesday,Morning,2,3.5,8,0,1
+20003,35,Female,Skin,Friday,Afternoon,14,7.0,2,1,1
+20004,42,Male,Physiotherapy,Saturday,Morning,7,,1,0,1
+20005,340,Female,Eye,Thursday,Evening,5,4.0,3,0,1
+20006,29,Male,General,Wednesday,Morning,9,6.0,1,4,0
+</pre></div>
+<h3>data/DATA_DICTIONARY.md</h3>
+<p>The meaning of every column.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside data/DATA_DICTIONARY.md</span><button type="button">Copy</button></div><pre data-file="data/DATA_DICTIONARY.md"># Data dictionary
+
+`appointments.csv`: 1,512 rows, one row per appointment. Practice data, made up.
+
+| Column | Meaning | Known before the visit? |
+|---|---|---|
+| appointment_id | Row label | Yes, but not a feature |
+| age | Age in years | Yes |
+| gender | Female / Male | Yes, used for the fairness check |
+| department | General, Dental, Skin, Eye, Heart | Yes |
+| appointment_day | Monday to Saturday | Yes |
+| time_slot | Morning, Afternoon, Evening | Yes |
+| days_until_appointment | Days between booking and visit | Yes |
+| distance_km | Distance from home to clinic | Yes |
+| previous_appointments | Earlier appointments | Yes |
+| previous_no_shows | Earlier appointments missed | Yes |
+| sms_reminder | 1 = SMS reminder sent | Yes |
+| check_in_time | Time the patient arrived | **No** |
+| no_show | **Target:** 1 = did not come | No |
+
+Known problems: 12 duplicate rows, 4 impossible ages, 75 missing distances, 30 missing departments.
+</pre></div>
+<h2>Step 4: Add the code</h2>
+<p>Leave <code>src/__init__.py</code> empty. It only tells Python that the <code>src</code> folder contains code.</p>
+<h3>requirements.txt</h3>
+<p>The list of libraries: <b>pandas</b> for tables, <b>scikit-learn</b> for the model, <b>joblib</b> to save the model, <b>streamlit</b> for the app.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside requirements.txt</span><button type="button">Copy</button></div><pre data-file="requirements.txt">pandas&gt;=2.2
+scikit-learn==1.10.0
+joblib&gt;=1.4
+streamlit&gt;=1.50
+</pre></div>
+<h3>src/features.py</h3>
+<p>Says which columns the model can see. <code>check_in_time</code> is left out because it is <b>leakage</b>: it is filled only after the patient arrives.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside src/features.py</span><button type="button">Copy</button></div><pre data-file="src/features.py">&quot;&quot;&quot;Column lists and domain features. Imported by train.py, predict.py and app.py.&quot;&quot;&quot;
+import pandas as pd
+
+TARGET = &quot;no_show&quot;
+NUM = [&quot;age&quot;, &quot;days_until_appointment&quot;, &quot;distance_km&quot;, &quot;previous_appointments&quot;,
+       &quot;previous_no_shows&quot;, &quot;sms_reminder&quot;]
+CAT = [&quot;department&quot;, &quot;appointment_day&quot;, &quot;time_slot&quot;]
+INPUT_COLUMNS = NUM + CAT
+NEW_NUM = [&quot;no_show_rate&quot;, &quot;is_new_patient&quot;]
+
+# Not features:
+#   appointment_id  only a label
+#   check_in_time   LEAKAGE: filled only when the patient arrives
+#   gender          kept out of the model, used only for the fairness check
+
+
+def add_features(X: pd.DataFrame) -&gt; pd.DataFrame:
+    &quot;&quot;&quot;Row by row only: nothing is learned from other rows, so nothing can leak.&quot;&quot;&quot;
+    X = X.copy()
+    visits = X[&quot;previous_appointments&quot;]
+    X[&quot;no_show_rate&quot;] = (X[&quot;previous_no_shows&quot;] / visits.where(visits &gt; 0)).fillna(0)
+    X[&quot;is_new_patient&quot;] = (visits == 0).astype(int)
+    return X
+</pre></div>
+<h3>src/schema.py</h3>
+<p>Guards the input. It stops wrong values, such as age 340.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside src/schema.py</span><button type="button">Copy</button></div><pre data-file="src/schema.py">&quot;&quot;&quot;Input rules. Used every time the model receives new rows.&quot;&quot;&quot;
+import pandas as pd
+
+RANGES = {&quot;age&quot;: (0, 110), &quot;days_until_appointment&quot;: (0, 90), &quot;distance_km&quot;: (0, 200),
+          &quot;previous_appointments&quot;: (0, 200), &quot;previous_no_shows&quot;: (0, 200),
+          &quot;sms_reminder&quot;: (0, 1)}
+CATEGORIES = {
+    &quot;department&quot;: [&quot;Dental&quot;, &quot;Eye&quot;, &quot;General&quot;, &quot;Heart&quot;, &quot;Skin&quot;],
+    &quot;appointment_day&quot;: [&quot;Monday&quot;, &quot;Tuesday&quot;, &quot;Wednesday&quot;, &quot;Thursday&quot;, &quot;Friday&quot;, &quot;Saturday&quot;],
+    &quot;time_slot&quot;: [&quot;Morning&quot;, &quot;Afternoon&quot;, &quot;Evening&quot;]}
+
+
+def validate(df: pd.DataFrame) -&gt; pd.DataFrame:
+    &quot;&quot;&quot;Return one line per problem. &#x27;stop&#x27; = do not score this row, &#x27;warn&#x27; = score and flag.&quot;&quot;&quot;
+    missing = [c for c in [*RANGES, *CATEGORIES] if c not in df.columns]
+    if missing:
+        raise ValueError(f&quot;Missing columns: {missing}&quot;)
+
+    problems = []
+
+    def add(mask, column, level, text):
+        for i in df.index[mask]:
+            problems.append({&quot;row&quot;: i, &quot;column&quot;: column, &quot;value&quot;: str(df.at[i, column]),
+                             &quot;level&quot;: level, &quot;problem&quot;: text})
+
+    for col, (low, high) in RANGES.items():
+        number = pd.to_numeric(df[col], errors=&quot;coerce&quot;)
+        add(df[col].isna(), col, &quot;warn&quot;, &quot;missing value&quot;)
+        add(df[col].notna() &amp; number.isna(), col, &quot;stop&quot;, &quot;not a number&quot;)
+        add((number &lt; low) | (number &gt; high), col, &quot;stop&quot;, f&quot;outside {low} to {high}&quot;)
+    for col, allowed in CATEGORIES.items():
+        add(df[col].isna(), col, &quot;warn&quot;, &quot;missing value&quot;)
+        add(df[col].notna() &amp; ~df[col].isin(allowed), col, &quot;warn&quot;, &quot;unknown category&quot;)
+
+    visits = pd.to_numeric(df[&quot;previous_appointments&quot;], errors=&quot;coerce&quot;)
+    missed = pd.to_numeric(df[&quot;previous_no_shows&quot;], errors=&quot;coerce&quot;)
+    add(missed &gt; visits, &quot;previous_no_shows&quot;, &quot;stop&quot;, &quot;more no-shows than appointments&quot;)
+    return pd.DataFrame(problems, columns=[&quot;row&quot;, &quot;column&quot;, &quot;value&quot;, &quot;level&quot;, &quot;problem&quot;])
+</pre></div>
+<h3>train.py</h3>
+<p>The heart of the project: clean the data, split it, compare models, choose the threshold, test, and save the model.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside train.py</span><button type="button">Copy</button></div><pre data-file="train.py">&quot;&quot;&quot;
+Train, compare, evaluate and save.   Run:  python train.py
+
+Order matters:
+  clean with fixed rules -&gt; split -&gt; compare with CV on train -&gt; choose model
+  -&gt; choose threshold on train -&gt; ONE final check on test -&gt; save
+&quot;&quot;&quot;
+import json
+from datetime import date
+from pathlib import Path
+
+import joblib
+import pandas as pd
+import sklearn
+from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.inspection import permutation_importance
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, make_scorer,
+                             precision_score, recall_score)
+from sklearn.model_selection import (StratifiedKFold, cross_val_predict, cross_validate,
+                                     train_test_split)
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.tree import DecisionTreeClassifier
+
+from src.features import CAT, INPUT_COLUMNS, NEW_NUM, NUM, TARGET, add_features
+from src.schema import RANGES
+
+SEED = 42
+CALL_CAPACITY = 0.30          # business limit: staff can call 30 of every 100 patients
+SCORING = {&quot;f1&quot;: &quot;f1&quot;, &quot;recall&quot;: &quot;recall&quot;, &quot;accuracy&quot;: &quot;accuracy&quot;,
+           &quot;precision&quot;: make_scorer(precision_score, zero_division=0)}
+BASE = Path(__file__).resolve().parent
+MODELS, REPORTS = BASE / &quot;models&quot;, BASE / &quot;reports&quot;
+
+
+def load_data():
+    &quot;&quot;&quot;Fixed rules only. Anything LEARNED from data (median, scale) belongs in the pipeline.&quot;&quot;&quot;
+    df = pd.read_csv(BASE / &quot;data&quot; / &quot;appointments.csv&quot;)
+    rows = len(df)
+    df = df.drop_duplicates(subset=&quot;appointment_id&quot;).sort_values(&quot;appointment_id&quot;)
+    low, high = RANGES[&quot;age&quot;]
+    bad_age = ~df[&quot;age&quot;].between(low, high)
+    df[&quot;age&quot;] = df[&quot;age&quot;].mask(bad_age)        # impossible age -&gt; missing
+    print(f&quot;Rows {rows} -&gt; {len(df)} | impossible ages: {bad_age.sum()}&quot;)
+    return df.reset_index(drop=True)
+
+
+def make_pipeline(model):
+    prep = ColumnTransformer([
+        (&quot;num&quot;, Pipeline([(&quot;fill&quot;, SimpleImputer(strategy=&quot;median&quot;)),
+                          (&quot;scale&quot;, StandardScaler())]), NUM + NEW_NUM),
+        (&quot;cat&quot;, Pipeline([(&quot;fill&quot;, SimpleImputer(strategy=&quot;most_frequent&quot;)),
+                          (&quot;onehot&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;))]), CAT)])
+    return Pipeline([(&quot;features&quot;, FunctionTransformer(add_features)),
+                     (&quot;prep&quot;, prep), (&quot;model&quot;, model)])
+
+
+def scores(y, pred):
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {&quot;accuracy&quot;: round(accuracy_score(y, pred), 3),
+            &quot;precision&quot;: round(precision_score(y, pred, zero_division=0), 3),
+            &quot;recall&quot;: round(recall_score(y, pred), 3), &quot;f1&quot;: round(f1_score(y, pred), 3),
+            &quot;tp&quot;: int(tp), &quot;fp&quot;: int(fp), &quot;fn&quot;: int(fn), &quot;tn&quot;: int(tn)}
+
+
+def main():
+    MODELS.mkdir(exist_ok=True)
+    REPORTS.mkdir(exist_ok=True)
+    df = load_data()
+    train, test = train_test_split(df, test_size=0.2, stratify=df[TARGET], random_state=SEED)
+    X, y = train[INPUT_COLUMNS], train[TARGET]
+    X_test, y_test = test[INPUT_COLUMNS], test[TARGET]
+    print(f&quot;Train {len(train)}, test {len(test)}, no-show share {y.mean():.1%}&quot;)
+
+    # 1. Compare on the SAME folds. The test set is not touched here.
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+    candidates = {
+        &quot;Baseline: always shows up&quot;: DummyClassifier(strategy=&quot;most_frequent&quot;),
+        &quot;Logistic regression&quot;: LogisticRegression(max_iter=1000, class_weight=&quot;balanced&quot;),
+        &quot;Decision tree&quot;: DecisionTreeClassifier(max_depth=4, class_weight=&quot;balanced&quot;,
+                                                random_state=SEED),
+        &quot;Random forest&quot;: RandomForestClassifier(n_estimators=200, min_samples_leaf=10,
+                                                class_weight=&quot;balanced&quot;, random_state=SEED)}
+    rows = []
+    for name, model in candidates.items():
+        r = cross_validate(make_pipeline(model), X, y, cv=cv,
+                           scoring=SCORING,
+                           return_train_score=True)
+        rows.append({&quot;model&quot;: name, &quot;cv_f1&quot;: r[&quot;test_f1&quot;].mean(), &quot;cv_f1_std&quot;: r[&quot;test_f1&quot;].std(),
+                     &quot;train_f1&quot;: r[&quot;train_f1&quot;].mean(), &quot;cv_precision&quot;: r[&quot;test_precision&quot;].mean(),
+                     &quot;cv_recall&quot;: r[&quot;test_recall&quot;].mean(), &quot;cv_accuracy&quot;: r[&quot;test_accuracy&quot;].mean()})
+    # The simple rule learns nothing, but we score it on the same folds to be fair.
+    rule = (X[&quot;previous_no_shows&quot;] &gt;= 1).astype(int)
+    folds = [scores(y.iloc[i], rule.iloc[i]) for _, i in cv.split(X, y)]
+    f = pd.DataFrame(folds)
+    rows.insert(1, {&quot;model&quot;: &quot;Rule: missed a visit before&quot;, &quot;cv_f1&quot;: f[&quot;f1&quot;].mean(),
+                    &quot;cv_f1_std&quot;: f[&quot;f1&quot;].std(ddof=0), &quot;train_f1&quot;: f[&quot;f1&quot;].mean(),
+                    &quot;cv_precision&quot;: f[&quot;precision&quot;].mean(), &quot;cv_recall&quot;: f[&quot;recall&quot;].mean(),
+                    &quot;cv_accuracy&quot;: f[&quot;accuracy&quot;].mean()})
+    table = pd.DataFrame(rows).round(3)
+    table.to_csv(REPORTS / &quot;model_comparison.csv&quot;, index=False)
+    print(table.to_string(index=False))
+
+    # 2. Choose the model by CV F1 only.
+    best = table[table[&quot;model&quot;].isin(list(candidates)[1:])].sort_values(&quot;cv_f1&quot;).iloc[-1][&quot;model&quot;]
+    model = make_pipeline(candidates[best])
+
+    # 3. Choose the threshold from out-of-fold scores on train: call the riskiest 30%.
+    oof = cross_val_predict(model, X, y, cv=cv, method=&quot;predict_proba&quot;)[:, 1]
+    threshold = round(float(pd.Series(oof).quantile(1 - CALL_CAPACITY)), 3)
+    pd.DataFrame({&quot;score&quot;: oof.round(4), &quot;no_show&quot;: y.values}).to_csv(
+        REPORTS / &quot;oof_scores.csv&quot;, index=False)
+
+    # 4. Final check: test set, once.
+    model.fit(X, y)
+    risk = model.predict_proba(X_test)[:, 1]
+    pred = (risk &gt;= threshold).astype(int)
+    result = scores(y_test, pred)
+    base_test = scores(y_test, (X_test[&quot;previous_no_shows&quot;] &gt;= 1).astype(int))
+    print(f&quot;\nChosen: {best}, threshold {threshold}&quot;)
+    print(&quot;Test, model:&quot;, result)
+    print(&quot;Test, rule :&quot;, base_test)
+
+    # 5. Error analysis, group check, importance.
+    checked = test.assign(risk=risk.round(3), predicted=pred)
+    checked[&quot;result&quot;] = &quot;correct: came&quot;
+    checked.loc[(checked[TARGET] == 1) &amp; (pred == 1), &quot;result&quot;] = &quot;found no-show&quot;
+    checked.loc[(checked[TARGET] == 1) &amp; (pred == 0), &quot;result&quot;] = &quot;missed no-show&quot;
+    checked.loc[(checked[TARGET] == 0) &amp; (pred == 1), &quot;result&quot;] = &quot;false alarm&quot;
+    errors = checked.groupby(&quot;result&quot;)[NUM].median()
+    errors.insert(0, &quot;patients&quot;, checked[&quot;result&quot;].value_counts())
+    errors.round(1).to_csv(REPORTS / &quot;error_analysis.csv&quot;)
+    print(&quot;\nMedian values by result\n&quot;, errors.round(1).to_string())
+
+    checked[&quot;age_group&quot;] = pd.cut(checked[&quot;age&quot;], [-1, 17, 35, 55, 110],
+                                  labels=[&quot;0-17&quot;, &quot;18-35&quot;, &quot;36-55&quot;, &quot;56+&quot;])
+    groups = []
+    for col in [&quot;gender&quot;, &quot;age_group&quot;]:
+        for value, g in checked.groupby(col, observed=True):
+            s = scores(g[TARGET], g[&quot;predicted&quot;])
+            groups.append({&quot;group&quot;: f&quot;{col}: {value}&quot;, &quot;patients&quot;: len(g),
+                           &quot;no_shows&quot;: s[&quot;tp&quot;] + s[&quot;fn&quot;], &quot;found&quot;: s[&quot;tp&quot;],
+                           &quot;recall&quot;: s[&quot;recall&quot;], &quot;precision&quot;: s[&quot;precision&quot;]})
+    pd.DataFrame(groups).to_csv(REPORTS / &quot;group_check.csv&quot;, index=False)
+    print(&quot;\n&quot;, pd.DataFrame(groups).to_string(index=False))
+
+    imp = permutation_importance(model, X_test, y_test, scoring=&quot;f1&quot;, n_repeats=10,
+                                 random_state=SEED)
+    importance = pd.DataFrame({&quot;feature&quot;: INPUT_COLUMNS, &quot;f1_drop&quot;: imp.importances_mean.round(3)})
+    importance = importance.sort_values(&quot;f1_drop&quot;, ascending=False)
+    importance.to_csv(REPORTS / &quot;importance.csv&quot;, index=False)
+    print(&quot;\n&quot;, importance.to_string(index=False))
+
+    # 6. Save the WHOLE pipeline, its metadata and one line in the experiment log.
+    joblib.dump(model, MODELS / &quot;no_show_model.joblib&quot;)
+    cv_row = table.set_index(&quot;model&quot;).loc[best]
+    meta = {&quot;model&quot;: best, &quot;threshold&quot;: threshold, &quot;call_capacity&quot;: CALL_CAPACITY, &quot;seed&quot;: SEED,
+            &quot;sklearn_version&quot;: sklearn.__version__, &quot;trained_on&quot;: str(date.today()),
+            &quot;train_rows&quot;: len(train), &quot;test_rows&quot;: len(test), &quot;cv_f1&quot;: float(cv_row[&quot;cv_f1&quot;]),
+            &quot;cv_f1_std&quot;: float(cv_row[&quot;cv_f1_std&quot;]), &quot;test&quot;: result, &quot;test_rule&quot;: base_test,
+            &quot;input_columns&quot;: INPUT_COLUMNS}
+    (MODELS / &quot;metadata.json&quot;).write_text(json.dumps(meta, indent=2), encoding=&quot;utf-8&quot;)
+    log = REPORTS / &quot;experiments.csv&quot;
+    pd.DataFrame([{&quot;date&quot;: meta[&quot;trained_on&quot;], &quot;model&quot;: best, &quot;seed&quot;: SEED,
+                   &quot;cv_f1&quot;: meta[&quot;cv_f1&quot;], &quot;threshold&quot;: threshold, &quot;test_f1&quot;: result[&quot;f1&quot;]}]
+                 ).to_csv(log, mode=&quot;a&quot;, header=not log.exists(), index=False)
+    print(&quot;\nSaved models/no_show_model.joblib and models/metadata.json&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></div>
+<h3>predict.py</h3>
+<p>Opens the saved model and gives new patients a score.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside predict.py</span><button type="button">Copy</button></div><pre data-file="predict.py">&quot;&quot;&quot;Score new rows in a fresh session.   Run:  python predict.py data/new_appointments.csv&quot;&quot;&quot;
+import json
+import sys
+from pathlib import Path
+
+import joblib
+import pandas as pd
+
+from src.features import INPUT_COLUMNS, NUM
+from src.schema import validate
+
+BASE = Path(__file__).resolve().parent
+
+
+def load_model():
+    model = joblib.load(BASE / &quot;models&quot; / &quot;no_show_model.joblib&quot;)
+    meta = json.loads((BASE / &quot;models&quot; / &quot;metadata.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+    return model, meta
+
+
+def score(df, model, threshold):
+    &quot;&quot;&quot;Return (results, problems). Rows with a &#x27;stop&#x27; problem are not scored.&quot;&quot;&quot;
+    df = df.reset_index(drop=True)
+    problems = validate(df)
+    stop = set(problems.loc[problems[&quot;level&quot;] == &quot;stop&quot;, &quot;row&quot;])
+    warn = set(problems.loc[problems[&quot;level&quot;] == &quot;warn&quot;, &quot;row&quot;])
+    ok = ~df.index.isin(stop)
+    out = df.copy()
+    out[&quot;risk_score&quot;] = float(&quot;nan&quot;)
+    if ok.any():
+        X = df.loc[ok, INPUT_COLUMNS].copy()
+        X[NUM] = X[NUM].apply(pd.to_numeric)      # one bad cell can turn a column into text
+        out.loc[ok, &quot;risk_score&quot;] = model.predict_proba(X)[:, 1]
+    out[&quot;call_patient&quot;] = [(&quot;yes&quot; if r &gt;= threshold else &quot;no&quot;) if good else &quot;not scored&quot;
+                           for r, good in zip(out[&quot;risk_score&quot;], ok)]
+    out[&quot;check&quot;] = [&quot;fix input&quot; if i in stop else &quot;warning&quot; if i in warn else &quot;ok&quot;
+                    for i in out.index]
+    out[&quot;risk_score&quot;] = out[&quot;risk_score&quot;].round(3)
+    return out.sort_values(&quot;risk_score&quot;, ascending=False), problems
+
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) != 2:
+        sys.exit(&quot;Usage: python predict.py data/new_appointments.csv&quot;)
+    model, meta = load_model()
+    try:
+        results, problems = score(pd.read_csv(sys.argv[1]), model, meta[&quot;threshold&quot;])
+    except ValueError as e:
+        sys.exit(f&quot;Cannot score this file. {e}&quot;)
+    if len(problems):
+        print(&quot;Input problems found:\n&quot;, problems.to_string(index=False), &quot;\n&quot;)
+    (BASE / &quot;output&quot;).mkdir(exist_ok=True)
+    results.to_csv(BASE / &quot;output&quot; / &quot;predictions.csv&quot;, index=False)
+    show = [c for c in [&quot;appointment_id&quot;, &quot;risk_score&quot;, &quot;call_patient&quot;, &quot;check&quot;] if c in results]
+    print(results[show].to_string(index=False))
+    print(&quot;\nSaved output/predictions.csv&quot;)
+</pre></div>
+<h3>app.py</h3>
+<p>The web app. It has three tabs.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside app.py</span><button type="button">Copy</button></div><pre data-file="app.py">&quot;&quot;&quot;Clinic no-show app.   Run:  python -m streamlit run app.py&quot;&quot;&quot;
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from predict import load_model, score
+from src.schema import CATEGORIES
+
+BASE = Path(__file__).resolve().parent
+REPORTS = BASE / &quot;reports&quot;
+st.set_page_config(page_title=&quot;Clinic no-show risk&quot;, layout=&quot;wide&quot;)
+st.title(&quot;Clinic no-show risk&quot;)
+st.caption(&quot;Practice project with made-up data. Use only to decide who gets a reminder call, &quot;
+           &quot;never to cancel or refuse an appointment.&quot;)
+
+if not (BASE / &quot;models&quot; / &quot;no_show_model.joblib&quot;).exists():
+    st.error(&quot;No saved model found. Run python train.py first.&quot;)
+    st.stop()
+model, meta = st.cache_resource(load_model)()
+one, many, results = st.tabs([&quot;One patient&quot;, &quot;Upload a file&quot;, &quot;Model results&quot;])
+
+with one:
+    with st.form(&quot;patient&quot;):
+        a, b, c = st.columns(3)
+        row = {
+            &quot;age&quot;: a.number_input(&quot;Age&quot;, 0, 110, 35),
+            &quot;distance_km&quot;: a.number_input(&quot;Distance (km)&quot;, 0.0, 200.0, 6.0),
+            &quot;sms_reminder&quot;: int(a.checkbox(&quot;SMS reminder sent&quot;, True)),
+            &quot;days_until_appointment&quot;: b.number_input(&quot;Days until appointment&quot;, 0, 90, 10),
+            &quot;previous_appointments&quot;: b.number_input(&quot;Previous appointments&quot;, 0, 200, 3),
+            &quot;previous_no_shows&quot;: b.number_input(&quot;Previous no-shows&quot;, 0, 200, 1),
+            &quot;department&quot;: c.selectbox(&quot;Department&quot;, CATEGORIES[&quot;department&quot;]),
+            &quot;appointment_day&quot;: c.selectbox(&quot;Day&quot;, CATEGORIES[&quot;appointment_day&quot;]),
+            &quot;time_slot&quot;: c.selectbox(&quot;Time slot&quot;, CATEGORIES[&quot;time_slot&quot;])}
+        go = st.form_submit_button(&quot;Predict&quot;, type=&quot;primary&quot;)
+    if go:
+        out, problems = score(pd.DataFrame([row]), model, meta[&quot;threshold&quot;])
+        if (problems[&quot;level&quot;] == &quot;stop&quot;).any():
+            st.error(&quot;Please fix the input: &quot; + &quot;; &quot;.join(problems[&quot;problem&quot;]))
+        else:
+            risk = out[&quot;risk_score&quot;].iloc[0]
+            st.metric(&quot;Risk score (0 to 1)&quot;, f&quot;{risk:.2f}&quot;)
+            if out[&quot;call_patient&quot;].iloc[0] == &quot;yes&quot;:
+                st.warning(f&quot;Call this patient: score is at or above {meta[&#x27;threshold&#x27;]:.2f}.&quot;)
+            else:
+                st.success(f&quot;No call needed: score is below {meta[&#x27;threshold&#x27;]:.2f}.&quot;)
+            st.caption(&quot;The score ranks patients by risk. It is not an exact probability.&quot;)
+
+with many:
+    sample = BASE / &quot;data&quot; / &quot;new_appointments.csv&quot;
+    st.download_button(&quot;Download a sample file&quot;, sample.read_bytes(), &quot;new_appointments.csv&quot;)
+    file = st.file_uploader(&quot;CSV with new appointments&quot;, type=&quot;csv&quot;)
+    if file:
+        try:
+            out, problems = score(pd.read_csv(file), model, meta[&quot;threshold&quot;])
+        except (ValueError, pd.errors.ParserError) as e:
+            st.error(f&quot;Cannot score this file. {e}&quot;)
+        else:
+            if len(problems):
+                st.warning(f&quot;{len(problems)} input problems found&quot;)
+                st.dataframe(problems, hide_index=True)
+            st.dataframe(out, hide_index=True)
+            st.download_button(&quot;Download predictions&quot;, out.to_csv(index=False), &quot;predictions.csv&quot;)
+
+with results:
+    t = meta[&quot;test&quot;]
+    cols = st.columns(4)
+    for col, name in zip(cols, [&quot;precision&quot;, &quot;recall&quot;, &quot;f1&quot;, &quot;accuracy&quot;]):
+        col.metric(f&quot;Test {name}&quot;, f&quot;{t[name]:.2f}&quot;)
+    st.write(f&quot;Model: **{meta[&#x27;model&#x27;]}**. It found {t[&#x27;tp&#x27;]} of {t[&#x27;tp&#x27;] + t[&#x27;fn&#x27;]} no-shows, &quot;
+             f&quot;with {t[&#x27;fp&#x27;]} unnecessary calls.&quot;)
+
+    st.subheader(&quot;Model comparison (5-fold cross-validation)&quot;)
+    st.dataframe(pd.read_csv(REPORTS / &quot;model_comparison.csv&quot;), hide_index=True)
+
+    st.subheader(&quot;What if the clinic could make more calls?&quot;)
+    st.caption(&quot;Uses out-of-fold training scores, not the test set.&quot;)
+    oof = pd.read_csv(REPORTS / &quot;oof_scores.csv&quot;)
+    cut = st.slider(&quot;Threshold&quot;, 0.05, 0.95, float(round(meta[&quot;threshold&quot;], 2)), 0.01)
+    called = oof[&quot;score&quot;] &gt;= cut
+    found = int((called &amp; (oof[&quot;no_show&quot;] == 1)).sum())
+    a, b, c = st.columns(3)
+    a.metric(&quot;Patients to call&quot;, f&quot;{called.mean():.0%}&quot;)
+    b.metric(&quot;No-shows found (recall)&quot;, f&quot;{found / oof[&#x27;no_show&#x27;].sum():.0%}&quot;)
+    c.metric(&quot;Calls that were useful (precision)&quot;, f&quot;{found / max(called.sum(), 1):.0%}&quot;)
+
+    left, right = st.columns(2)
+    left.subheader(&quot;What the model relies on&quot;)
+    left.caption(&quot;Drop in F1 when a column is shuffled. A clue, not a cause.&quot;)
+    left.bar_chart(pd.read_csv(REPORTS / &quot;importance.csv&quot;), x=&quot;feature&quot;, y=&quot;f1_drop&quot;,
+                   horizontal=True, color=&quot;#2a78d6&quot;, sort=&quot;-f1_drop&quot;)
+    right.subheader(&quot;Results by group&quot;)
+    right.caption(&quot;Small groups are uncertain: read the counts first.&quot;)
+    right.dataframe(pd.read_csv(REPORTS / &quot;group_check.csv&quot;), hide_index=True)
+    st.subheader(&quot;Error analysis (median values)&quot;)
+    st.dataframe(pd.read_csv(REPORTS / &quot;error_analysis.csv&quot;), hide_index=True)
+</pre></div>
+<h3>README.md</h3>
+<p>What the project is, how to run it, and the results.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside README.md</span><button type="button">Copy</button></div><pre data-file="README.md"># Clinic no-show prediction
+
+Predicts which patients may miss their appointment, so clinic staff can call the riskiest ones first.
+All data is made up for practice. There are no real patients.
+
+**User story:** As a clinic manager, I want a list of high-risk appointments, so my team can use its limited calls well.
+
+## How to run
+```
+python -m pip install -r requirements.txt
+python train.py
+python predict.py data/new_appointments.csv
+python -m streamlit run app.py
+```
+
+## Results
+| | Precision | Recall | F1 | Unnecessary calls |
+|---|---|---|---|---|
+| Rule: missed a visit before | 0.22 | 0.61 | 0.32 | 110 |
+| Logistic regression | 0.36 | 0.63 | 0.46 | 57 |
+
+Test set: 300 appointments, 51 no-shows. The model finds about as many no-shows as the simple rule (32 and 31), with about half the unnecessary calls.
+
+## Main decisions
+- **Split:** 80% train, 20% test, stratified, seed 42. Fixed cleaning first, then split, then fit.
+- **Leakage:** `check_in_time` is removed. It is filled only when the patient arrives.
+- **Model choice:** 5-fold cross-validation F1 on the training rows. The test set is used once.
+- **Threshold:** 0.543, because the clinic can call about 30 of every 100 patients.
+
+## Files
+| File | Job |
+|---|---|
+| `train.py` | clean, split, compare, evaluate, save |
+| `predict.py` | validate and score new rows |
+| `app.py` | Streamlit app |
+| `src/features.py` | columns and domain features |
+| `src/schema.py` | input rules |
+| `reports/` | comparison, error analysis, group check, experiment log |
+
+See [MODEL_CARD.md](MODEL_CARD.md) for limits and responsible use, and [data/DATA_DICTIONARY.md](data/DATA_DICTIONARY.md) for the columns.
+</pre></div>
+<h3>MODEL_CARD.md</h3>
+<p>What the model is for and what its limits are.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside MODEL_CARD.md</span><button type="button">Copy</button></div><pre data-file="MODEL_CARD.md"># Model card: clinic no-show risk
+
+| | |
+|---|---|
+| **Model** | Logistic regression with balanced class weights, full scikit-learn pipeline |
+| **Intended use** | Rank appointments by risk so staff can make reminder calls |
+| **Not for** | Cancelling, refusing, delaying or overbooking any patient&#x27;s appointment |
+| **Data** | 1,500 made-up appointments, 17% no-shows |
+| **Removed columns** | `check_in_time` (leakage), `appointment_id` (label), `gender` (fairness check only) |
+| **Cross-validation** | F1 0.415, spread (std) 0.046 |
+| **Test, used once** | Precision 0.36, recall 0.63, F1 0.46 |
+| **Simple rule on the same test set** | Precision 0.22, recall 0.61, F1 0.32 |
+
+## Limitations
+- Misses 19 of 51 no-shows. Typical missed patients had no earlier no-show and a short wait.
+- About 2 of every 3 calls go to someone who would have come anyway.
+- Logistic regression and random forest are nearly equal (CV F1 0.415 and 0.412). The difference is noise; the simpler model was kept.
+- The score ranks patients. It is not an exact probability, because class weights change the scale.
+
+## Fairness
+- Recall is similar for female (16 of 25 found) and male patients (16 of 26 found).
+- For age 56+, 0 of 2 no-shows were found. Two cases are too few to judge: collect more data.
+
+## Privacy and monitoring
+- No names, phone numbers or CNIC are used.
+- With real data, never commit `data/` or the model file to a public repository.
+- Check inputs for drift every month. Review the model if recall falls below 0.50.
+</pre></div>
+<h3>.gitignore</h3>
+<p>Tells Git which files not to upload.</p>
+<div class="blk file"><div class="bar"><span>Paste in VS CODE, inside .gitignore</span><button type="button">Copy</button></div><pre data-file=".gitignore">__pycache__/
+.venv/
+output/
+.streamlit/secrets.toml
+
+# This data is made up, so data/ and models/ are committed.
+# With REAL patient data, add:  data/  and  models/*.joblib
+</pre></div>
+<h2>Step 5: Check that no file is empty</h2>
+<p>In VS Code, open <b>Terminal &gt; New Terminal</b>. It opens inside the project folder. Then run this:</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="empty">Get-ChildItem -Recurse -File | Where-Object Length -eq 0 | Select-Object -ExpandProperty Name</pre></div>
+<p>The answer should be <b>only</b> <code>__init__.py</code>. If you see another file name, its code is missing or you did not press Ctrl+S.</p>
+<h2>Step 6: Run the project</h2>
+<p><b>1. Install the libraries.</b> You need the internet. On a new laptop this can take a few minutes.</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="pip">python -m pip install -r requirements.txt</pre></div>
+<p><b>2. Check that the files were pasted correctly.</b> You should see <code>Files OK</code>.</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="check">python -c &quot;import train, predict; print(&#x27;Files OK&#x27;)&quot; </pre></div>
+<p><b>3. Train the model.</b> It takes a moment, so please wait.</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="train">python train.py</pre></div>
+<div class="blk out"><div class="bar"><span>You should see this</span></div><pre >Rows 1512 -&gt; 1500 | impossible ages: 4
+Train 1200, test 300, no-show share 17.0%
+                      model  cv_f1  cv_f1_std  train_f1  cv_precision  cv_recall  cv_accuracy
+  Baseline: always shows up  0.000      0.000     0.000         0.000      0.000        0.830
+Rule: missed a visit before  0.319      0.029     0.319         0.216      0.613        0.555
+        Logistic regression  0.415      0.046     0.433         0.308      0.642        0.691
+              Decision tree  0.336      0.038     0.443         0.250      0.524        0.646
+              Random forest  0.412      0.044     0.603         0.319      0.583        0.718
+
+Chosen: Logistic regression, threshold 0.543
+Test, model: {&#x27;accuracy&#x27;: 0.747, &#x27;precision&#x27;: 0.36, &#x27;recall&#x27;: 0.627, &#x27;f1&#x27;: 0.457, &#x27;tp&#x27;: 32, &#x27;fp&#x27;: 57, &#x27;fn&#x27;: 19, &#x27;tn&#x27;: 192}
+Test, rule : {&#x27;accuracy&#x27;: 0.567, &#x27;precision&#x27;: 0.22, &#x27;recall&#x27;: 0.608, &#x27;f1&#x27;: 0.323, &#x27;tp&#x27;: 31, &#x27;fp&#x27;: 110, &#x27;fn&#x27;: 20, &#x27;tn&#x27;: 139}
+
+Median values by result
+                 patients   age  days_until_appointment  distance_km  previous_appointments  previous_no_shows  sms_reminder
+result                                                                                                                     
+correct: came        192  39.0                     5.0          5.1                    3.0                0.0           1.0
+false alarm           57  28.0                    14.0          6.2                    3.0                1.0           0.0
+found no-show         32  29.0                    21.0          5.6                    3.0                1.5           0.0
+missed no-show        19  36.0                     7.0          5.2                    2.0                0.0           1.0
+
+            group  patients  no_shows  found  recall  precision
+  gender: Female       178        25     16   0.640      0.314
+    gender: Male       122        26     16   0.615      0.421
+ age_group: 0-17        26         7      7   1.000      0.467
+age_group: 18-35       133        26     17   0.654      0.333
+age_group: 36-55       106        16      8   0.500      0.381
+  age_group: 56+        34         2      0   0.000      0.000
+
+                feature  f1_drop
+days_until_appointment    0.096
+     previous_no_shows    0.071
+                   age    0.040
+          sms_reminder    0.035
+           distance_km    0.011
+             time_slot    0.009
+ previous_appointments    0.008
+            department    0.007
+       appointment_day   -0.013
+
+Saved models/no_show_model.joblib and models/metadata.json</pre></div>
+<p><b>4. Predict for new patients.</b></p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="predict">python predict.py data/new_appointments.csv</pre></div>
+<div class="blk out"><div class="bar"><span>You should see this</span></div><pre >Input problems found:
+  row            column         value level                         problem
+   4               age           340  stop                outside 0 to 110
+   3       distance_km           nan  warn                   missing value
+   3        department Physiotherapy  warn                unknown category
+   5 previous_no_shows             4  stop more no-shows than appointments 
+
+ appointment_id  risk_score call_patient     check
+          20001       0.941          yes        ok
+          20003       0.514           no        ok
+          20004       0.183           no   warning
+          20002       0.066           no        ok
+          20005         NaN   not scored fix input
+          20006         NaN   not scored fix input
+
+Saved output/predictions.csv</pre></div>
+<p><b>5. Start the app.</b> The browser opens by itself. If it does not, go to <code>http://localhost:8501</code>. If the terminal asks for an email, leave it empty and press Enter.</p>
+<div class="blk cmd"><div class="bar"><span>Paste in the TERMINAL</span><button type="button">Copy</button></div><pre data-cmd="app">python -m streamlit run app.py</pre></div>
+<p>To stop the app, press <b>Ctrl+C</b> in the terminal.</p>
+<h2>What to try in the app</h2>
+<ul><li><b>One patient:</b> fill in one patient&#x27;s details and press Predict. You get a score from 0 to 1.</li><li><b>Upload a file:</b> upload <code>new_appointments.csv</code> from the <code>data</code> folder.</li><li><b>Model results:</b> move the threshold slider. A lower threshold means more calls.</li></ul>
+<h2>If you get an error</h2>
+<table><tr><th>Error</th><th>What to do</th></tr><tr><td><code>The term &#x27;pandas&gt;=2.2&#x27; is not recognized</code></td><td>You pasted file code in the terminal. Paste it inside the file in VS Code.</td></tr><tr><td><code>cannot import name ...</code></td><td>A file is empty or not saved. Paste its code again and press Ctrl+S.</td></tr><tr><td><code>No module named &#x27;src&#x27;</code></td><td>You are not in the project folder. In VS Code use File &gt; Open Folder, choose Clinic_Project, then open a new terminal.</td></tr><tr><td><code>can&#x27;t open file ... train.py</code></td><td>Same fix: open the Clinic_Project folder, then a new terminal.</td></tr><tr><td><code>IndentationError</code></td><td>The code was not copied fully. Clear the file and paste again with the Copy button.</td></tr><tr><td><code>No saved model found</code></td><td>Run <code>python train.py</code> before the app.</td></tr><tr><td><code>The file ... already exists</code></td><td>The file is already there. This is fine, go to the next command.</td></tr><tr><td><code>&#x27;python&#x27; is not recognized</code></td><td>Install Python from Step 1, then close the terminal and open it again.</td></tr><tr><td><code>&#x27;code&#x27; is not recognized</code></td><td>Open VS Code yourself, then use File &gt; Open Folder and choose Clinic_Project.</td></tr></table></main><script>document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const pre=b.closest('.blk').querySelector('pre'),t=pre.textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'Copied':'Copy by hand';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1800)})</script></body></html>
